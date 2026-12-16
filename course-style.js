@@ -43,7 +43,8 @@
       if (!/\/participant-page\//.test(location.pathname)) return;
       if (!document.getElementById('twk-course-css')) { var st = document.createElement('style'); st.id = 'twk-course-css'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
       var step = document.querySelector('[data-hook="program-step"]'); if (!step) return;
-      var r = step.querySelector('.twk-root') || root(step); if (!r) return;
+      var r = root(step); if (!r) return;
+      [].forEach.call(step.querySelectorAll('.twk-root'), function (o) { if (o !== r) o.classList.remove('twk-root'); });
       r.classList.add('twk-root');
       var kids = [].slice.call(r.children), ks = kids.map(kind);
       kids.forEach(function (c, i) {

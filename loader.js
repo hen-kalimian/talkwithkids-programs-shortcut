@@ -161,7 +161,7 @@
       var s = document.createElement('script');
       s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=2';
       s.async = true; document.head.appendChild(s);
-      var c = document.createElement('script'); c.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/course-style.js?v=1'; c.async = true; document.head.appendChild(c);
+      var c = document.createElement('script'); c.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/course-style.js?v=2'; c.async = true; document.head.appendChild(c);
     }, 1000);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
