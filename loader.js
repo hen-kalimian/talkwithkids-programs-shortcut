@@ -150,3 +150,17 @@
     timer = setInterval(tick, 200);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* ציר זמן לפי נושאים מתחת לסרטוני השיעורים באזור המשתתפות (16.12.26). הקוד ב-timeline.js, הנתונים ב-timelines.json. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var loaded = false, t = setInterval(function () {
+      if (loaded || !/\/participant-page\//.test(location.pathname)) return;
+      loaded = true; clearInterval(t);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    }, 1000);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
