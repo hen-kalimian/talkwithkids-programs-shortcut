@@ -51,3 +51,102 @@
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* הודעת "יש לחכות מספר שניות לטעינת הסרטון" בדפי השיעורים החינמיים ובדף ההקלטה (16.12.26).
+   מוצגת על מקום הסרטון רק אם אחרי 2 שניות הנגן עוד לא עלה, או אם אחרי לחיצה על נגן הסרטון לא רץ תוך 2 שניות.
+   נעלמת ברגע שהנגן מוכן או שהסרטון רץ. לא חוסמת לחיצות. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var PAGES = {
+      '/free-tutorial1': 'comp-mciyylcj',
+      '/free-tutorial2': 'comp-mciyrqd2',
+      '/free-tutorial3': 'comp-mciykk12',
+      '/free-tutorial4': 'comp-mciyfkom',
+      '/recording': 'comp-lrt3oxvr'
+    };
+    var id = PAGES[location.pathname.replace(/\/+$/, '')];
+    if (!id) return;
+    var V = 'https://i.vimeocdn.com/video/', COVERS = {
+      'comp-mciyylcj': '2031852338-f995015dcc64155385ffeefe7d56c232f635dfc03f6fe0df3505caa97ec045d4',
+      'comp-mciyrqd2': '2031850676-db941fbdcf33a40501b16a7d40a40da5601e89d7288806eb335409097a24ab0f',
+      'comp-mciykk12': '2031851932-ad02c1f4c9b99004e4da66e23d437b40c31167e6514d793455211cf4db56280e',
+      'comp-mciyfkom': '2031851598-2d2e268cd5b60a254f685567f40cf51c1b55fdca43e77570d6edd5e38a4237f0',
+      'comp-lrt3oxvr': '2126883966-7b3306181885b3d2e39367af99fa62bea3569b0bf36b3582806adf60c118d0ce'
+    }, cover = null;
+    var path = location.pathname, DELAY = 2000, t0 = Date.now();
+    var loading = true, waitSince = 0, frame = null, box = null, timer = 0;
+
+    function make() {
+      box = document.createElement('div');
+      box.id = 'twk-video-wait';
+      box.setAttribute('dir', 'rtl');
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:absolute;z-index:6;pointer-events:none;display:none;align-items:flex-start;justify-content:center;box-sizing:border-box;';
+      var p = document.createElement('div');
+      p.textContent = 'יש לחכות מספר שניות לטעינת הסרטון';
+      p.style.cssText = 'background:rgba(255,240,245,.94);border:2px solid #FBC5D6;border-radius:18px;color:#B8236B;font:700 17px/1.35 Rubik,"Open Sans",Arial,sans-serif;text-align:center;padding:12px 18px;max-width:86%;box-shadow:0 6px 18px rgba(184,35,107,.12);';
+      box.appendChild(p);
+      document.body.appendChild(box);
+      if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
+      cover = document.createElement('div');
+      cover.id = 'twk-video-cover';
+      cover.setAttribute('aria-hidden', 'true');
+      cover.style.cssText = 'position:absolute;z-index:5;pointer-events:none;display:none;align-items:center;justify-content:center;background:#FDE1EA center/contain no-repeat url(' + V + COVERS[id] + '-d_640);';
+      cover.innerHTML = '<div style="width:64px;height:64px;border-radius:50%;background:rgba(239,64,110,.88);display:flex;align-items:center;justify-content:center"><div style="border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #fff;margin-left:6px"></div></div>';
+      document.body.appendChild(cover);
+    }
+    function place() {
+      var e = document.getElementById(id), r = e && e.getBoundingClientRect(), s = box.style;
+      var c = cover.style, sized = r && r.width > 100 && r.height > 100;
+      if (loading && sized) {
+        c.left = (r.left + window.pageXOffset) + 'px'; c.top = (r.top + window.pageYOffset) + 'px';
+        c.width = r.width + 'px'; c.height = r.height + 'px'; c.display = 'flex';
+      } else c.display = 'none';
+      if (sized) {
+        s.position = 'absolute';
+        s.left = (r.left + window.pageXOffset) + 'px';
+        s.top = (r.top + window.pageYOffset + r.height * (loading ? (r.height > r.width ? .7 : .72) : .06)) + 'px';
+        s.width = r.width + 'px';
+      } else {
+        s.position = 'fixed'; s.left = '0px'; s.width = '100%'; s.top = '48%';
+      }
+    }
+    function tick() {
+      if (location.pathname !== path) { stopAll(); return; }
+      if (!document.body) return;
+      if (!box || !box.isConnected) make();
+      var now = Date.now();
+      if (loading && now - t0 > 60000) loading = false;
+      if (waitSince && now - waitSince > 60000) waitSince = 0;
+      var show = loading ? now - t0 >= DELAY : (waitSince && now - waitSince >= DELAY);
+      place();
+      box.style.display = show ? 'flex' : 'none';
+    }
+    function stopAll() { clearInterval(timer); [box, cover].forEach(function (x) { if (x && x.parentNode) x.parentNode.removeChild(x); }); }
+    function mine(f) {
+      var e = document.getElementById(id);
+      return f && f.tagName === 'IFRAME' && /player\.vimeo\.com/.test(f.src || '') && e && e.contains(f);
+    }
+    function listen(f) {
+      ['play', 'playing', 'timeupdate', 'pause', 'ended', 'bufferstart', 'bufferend'].forEach(function (ev) {
+        f.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: ev }), 'https://player.vimeo.com');
+      });
+    }
+    function ready(f) { frame = f; loading = false; listen(f); }
+    document.addEventListener('load', function (ev) { if (mine(ev.target)) ready(ev.target); }, true);
+    window.addEventListener('message', function (ev) {
+      if (ev.origin !== 'https://player.vimeo.com') return;
+      var d = ev.data;
+      try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
+      if (!d || !d.event) return;
+      var e = document.getElementById(id), f = e && e.querySelector('iframe');
+      if (!f || ev.source !== f.contentWindow) return;
+      if (d.event === 'ready') { ready(f); return; }
+      loading = false;
+      if (d.event === 'play' || d.event === 'bufferstart') { if (!waitSince) waitSince = Date.now(); }
+      else if (/^(playing|timeupdate|pause|ended|bufferend)$/.test(d.event)) waitSince = 0;
+    });
+    timer = setInterval(tick, 200);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
