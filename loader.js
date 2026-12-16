@@ -159,7 +159,7 @@
       if (loaded || !/\/participant-page\//.test(location.pathname)) return;
       loaded = true; clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=2';
       s.async = true; document.head.appendChild(s);
     }, 1000);
   } catch (e) { /* לא שוברים את האתר */ }

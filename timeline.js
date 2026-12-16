@@ -12,16 +12,18 @@
       fetch(BASE + 'timelines.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); })
         .then(function (j) { data = j; }).catch(function () { setTimeout(function () { loading = false; }, 15000); });
     }
-    var css = '.twk-tl{direction:rtl;margin:12px 0 18px;border:1.5px solid #FBC5D6;border-radius:18px;background:#fff;font-family:Rubik,"Open Sans",Arial,sans-serif;overflow:hidden;text-align:right}'
-      + '.twk-tl summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px;background:#FDE1EA;color:#B8236B;font-weight:700;font-size:17px;line-height:1.3;text-align:center}'
+    var F = 'wfont_6480a3_17c8ea3cc16a45079e47f5a5f91a7206,wf_17c8ea3cc16a45079e47f5a5f,orig_open_sans_hebrew,"Open Sans",Arial,sans-serif';
+    var css = '.twk-tl{direction:rtl;margin:16px 0 0;background:#fff;font-family:' + F + ';color:#2E3A45;text-align:right}'
+      + '.twk-tl summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box!important;min-height:45px;height:45px;padding:12px 18px;background:#DCEFF7;color:#2E3A45;font-weight:400;font-size:14px;line-height:1.5;text-align:center;-webkit-tap-highlight-color:transparent}'
       + '.twk-tl summary::-webkit-details-marker{display:none}'
-      + '.twk-tl summary::after{content:"";width:8px;height:8px;border-right:2.5px solid #B8236B;border-bottom:2.5px solid #B8236B;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}'
+      + '.twk-tl summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #2E3A45;border-bottom:1.5px solid #2E3A45;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}'
       + '.twk-tl[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}'
-      + '.twk-tl p.twk-h{margin:0;padding:12px 16px 4px;font-size:13.5px;color:#7a6a70;text-align:center}'
-      + '.twk-tl button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-top:1px solid #FDE1EA;background:#fff;cursor:pointer;font:inherit;text-align:right;direction:rtl}'
-      + '.twk-tl button:hover,.twk-tl button:focus-visible{background:#FFF5F8;outline:none}'
-      + '.twk-tl button b{flex:none;min-width:58px;padding:6px 8px;border-radius:99px;background:#FDE1EA;color:#B8236B;font-size:14px;font-weight:700;text-align:center;direction:ltr;font-variant-numeric:tabular-nums;box-sizing:border-box}'
-      + '.twk-tl button span{flex:1;min-width:0;overflow-wrap:break-word;color:#3d3438;font-size:15.5px;line-height:1.4}';
+      + '.twk-tl .twk-list{border:1px solid #DCEFF7;border-top:0}'
+      + '.twk-tl p.twk-h{margin:0;padding:12px 14px 8px;font-size:12.5px;line-height:1.4;color:#7b8791;text-align:center}'
+      + '.twk-tl button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;padding:10px 12px;border:0;border-top:1px solid #EDF6FA;background:#fff;cursor:pointer;font:inherit;text-align:right;direction:rtl}'
+      + '.twk-tl button:hover,.twk-tl button:focus-visible{background:#F5FAFD;outline:none}'
+      + '.twk-tl button b{flex:none;box-sizing:border-box;min-width:52px;padding:4px 6px;background:#FDE3EA;color:#B8236B;font-size:12.5px;font-weight:400;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}'
+      + '.twk-tl button span{flex:1;min-width:0;overflow-wrap:break-word;color:#2E3A45;font-size:14px;font-weight:400;line-height:1.45}';
     function secs(t) { return t.split(':').reduce(function (a, b) { return a * 60 + +b; }, 0); }
     var job = 0;
     function seek(fig, t) {
@@ -52,14 +54,15 @@
     function build(entry, fig) {
       var d = document.createElement('details'); d.className = 'twk-tl'; d.setAttribute('data-v', entry.v);
       var s = document.createElement('summary'); s.textContent = 'לצפייה בציר הזמן לפי נושאים'; d.appendChild(s);
-      var h = document.createElement('p'); h.className = 'twk-h'; h.textContent = 'לחיצה על נושא תעביר לדקה שלו בסרטון'; d.appendChild(h);
+      var L = document.createElement('div'); L.className = 'twk-list'; d.appendChild(L);
+      var h = document.createElement('p'); h.className = 'twk-h'; h.textContent = 'לחיצה על נושא תעביר לדקה שלו בסרטון'; L.appendChild(h);
       entry.rows.forEach(function (r) {
         var b = document.createElement('button'); b.type = 'button';
         var x = document.createElement('b'); x.textContent = r[0];
         var y = document.createElement('span'); y.textContent = r[1];
         b.appendChild(x); b.appendChild(y);
         b.onclick = function () { seek(fig, secs(r[0])); };
-        d.appendChild(b);
+        L.appendChild(b);
       });
       return d;
     }
