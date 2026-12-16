@@ -159,7 +159,7 @@
       if (loaded || !/\/participant-page\//.test(location.pathname)) return;
       loaded = true; clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=2';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/timeline.js?v=3';
       s.async = true; document.head.appendChild(s);
       var c = document.createElement('script'); c.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/course-style.js?v=2'; c.async = true; document.head.appendChild(c);
     }, 1000);
