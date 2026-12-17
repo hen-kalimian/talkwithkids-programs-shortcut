@@ -1,0 +1,81 @@
+/* "העוזרת האישית של חן": כפתור צף בארבעת קורסי ההכשרה (חן, 17.12.26). חיפוש בשיעורים ובנושאי צירי הזמן, עם קישור לשיעור. בלי מחירים.
+   הנתונים ב-assistant-index.json (רק שמות שיעורים ונושאים, בלי תמלולים). */
+(function () {
+  if (window.top !== window.self || window.__twkAssist) return; window.__twkAssist = 1;
+  var IDS = /\/participant-page\/(6a5b458b|c34e27f0|7b1cb202|b0f07b62)/;
+  var BASE = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/', data = window.__twkAssistData || null, root = null;
+  var STOP = /^(איך|מה|איפה|יש|את|של|על|עם|אני|לי|זה|כמה|מתי|למה|או|גם|לא|אם|כדי|צריך|צריכה|אפשר|ילד|רוצה|מוצאת|שיעור|הדרכה)$/;
+  function norm(x) { return (x || '').replace(/[\u0591-\u05C7]/g, '').replace(/[^\u05d0-\u05eaa-zA-Z0-9 ]/g, ' ').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ').toLowerCase(); }
+  function terms(q) {
+    return q.split(/\s+/).filter(function (w) { return w.length > 1 && !STOP.test(w); }).map(function (w) {
+      var a = [norm(w).trim()], s = a[0];
+      while (s.length > 3 && /^[הבלומשכ]/.test(s) && a.length < 4) { s = s.slice(1); a.push(s); }
+      if (/(ימ|ות)$/.test(a[0]) && a[0].length > 4) a.push(a[a.length - 1].replace(/(ימ|ות)$/, ''));
+      return a;
+    });
+  }
+  function hit(text, v) { for (var i = 0; i < v.length; i++) if (v[i] && text.indexOf(v[i]) >= 0) return 1; return 0; }
+  function search(q) {
+    var T = terms(q), res = [];
+    if (!T.length || !data) return res;
+    data.forEach(function (d) {
+      var head = norm(d.t + ' ' + d.s), score = 0, rows = [];
+      T.forEach(function (v) { score += hit(head, v) * 4; });
+      d.r.forEach(function (r) {
+        var rt = norm(r[1]), k = 0; T.forEach(function (v) { k += hit(rt, v); });
+        if (k) rows.push({ k: k, r: r });
+      });
+      rows.sort(function (a, b) { return b.k - a.k; });
+      if (rows.length) score += rows[0].k * 3 + Math.min(rows.length, 3);
+      if (score) res.push({ d: d, score: score, rows: rows.slice(0, 3) });
+    });
+    return res.sort(function (a, b) { return b.score - a.score; }).slice(0, 8);
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function render(box, q) {
+    box.textContent = '';
+    if (!q.trim()) { box.appendChild(el('p', 'twa-hint', 'אפשר לשאול אותי איפה מדברים על כל נושא, למשל: צליל פותח, פרסום ממומן, מיפוי, שיחה עם הורים')); return; }
+    if (!data) { box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...')); return; }
+    var res = search(q);
+    if (!res.length) { box.appendChild(el('p', 'twa-hint', 'לא מצאתי שיעור על זה. אפשר לנסות במילים אחרות או במילה אחת.')); return; }
+    box.appendChild(el('p', 'twa-hint', 'מצאתי לך את זה כאן:'));
+    res.forEach(function (x) {
+      var a = el('a', 'twa-res'); a.href = '/participant-page/' + x.d.p + '/step/' + x.d.id;
+      a.appendChild(el('small', '', x.d.n + ' · ' + x.d.s));
+      a.appendChild(el('b', '', x.d.t));
+      x.rows.forEach(function (m) { var s = el('span', ''); s.appendChild(el('i', '', m.r[0])); s.appendChild(document.createTextNode(m.r[1])); a.appendChild(s); });
+      box.appendChild(a);
+    });
+  }
+  function build() {
+    var st = el('style'); st.textContent =
+      '.twa,.twa *{box-sizing:border-box;font-family:Rubik,"Open Sans",Arial,sans-serif}.twa{direction:rtl;position:fixed;left:16px;bottom:18px;z-index:99990}'
+      + '.twa-b{display:flex;align-items:center;gap:8px;border:3px solid #fff;border-radius:999px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 4px #FBC5D6,0 8px 20px rgba(239,64,110,.3)}'
+      + '.twa-p{display:none;position:absolute;left:0;bottom:62px;width:min(360px,calc(100vw - 32px));max-height:min(560px,72vh);background:#fff;border:2px solid #FBC5D6;border-radius:22px;box-shadow:0 12px 34px rgba(184,35,107,.2);flex-direction:column;overflow:hidden}.twa.on .twa-p{display:flex}'
+      + '.twa-t{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FDE1EA;color:#B8236B;font-weight:700;font-size:17px}.twa-x{border:0;background:#fff;color:#B8236B;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}'
+      + '.twa-i{margin:12px 12px 4px;padding:12px 16px;border:2px solid #FBC5D6;border-radius:999px;font-size:16px;color:#27413C;outline:none;direction:rtl}.twa-i:focus{border-color:#EF406E}'
+      + '.twa-l{overflow-y:auto;padding:6px 12px 14px}.twa-hint{margin:8px 6px;font-size:14px;line-height:1.5;color:#5C6F6A}'
+      + '.twa-res{display:block;text-decoration:none!important;background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:8px;color:#27413C!important;text-align:right}.twa-res:hover{border-color:#EF406E}'
+      + '.twa-res small{display:block;font-size:12px;color:#7b8791}.twa-res b{display:block;font-size:15px;color:#B8236B;margin:2px 0}'
+      + '.twa-res span{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.5;margin-top:4px}.twa-res i{font-style:normal;flex:none;min-width:44px;text-align:center;background:#FDE3EA;color:#B8236B;border-radius:8px;font-size:12px;direction:ltr}';
+    document.head.appendChild(st);
+    root = el('div', 'twa');
+    var p = el('div', 'twa-p'), t = el('div', 'twa-t', 'העוזרת האישית של חן'), x = el('button', 'twa-x', '×');
+    x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); t.appendChild(x);
+    var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את מחפשת?'; i.setAttribute('aria-label', 'חיפוש בשיעורים');
+    var l = el('div', 'twa-l'); render(l, '');
+    p.appendChild(t); p.appendChild(i); p.appendChild(l); root.appendChild(p);
+    var b = el('button', 'twa-b', 'העוזרת האישית של חן'); b.type = 'button'; root.appendChild(b);
+    b.onclick = function () {
+      root.classList.toggle('on');
+      if (!data) fetch(BASE + 'assistant-index.json?v=1').then(function (r) { return r.json(); }).then(function (j) { data = j; render(l, i.value); });
+    };
+    x.onclick = function () { root.classList.remove('on'); };
+    var tm; i.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { render(l, i.value); }, 250); };
+  }
+  setInterval(function () {
+    var on = IDS.test(location.pathname);
+    if (on && !root) build();
+    if (root) { if (on && !root.isConnected) document.body.appendChild(root); if (!on && root.isConnected) root.remove(); }
+  }, 800);
+})();

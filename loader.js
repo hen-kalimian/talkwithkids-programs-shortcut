@@ -193,3 +193,17 @@
     }, 700);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* העוזרת האישית של חן: כפתור צף בקורסי ההכשרה (17.12.26). הקוד ב-assistant.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var t = setInterval(function () {
+      if (!/\/participant-page\//.test(location.pathname)) return;
+      clearInterval(t);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    }, 900);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
