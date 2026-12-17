@@ -77,6 +77,8 @@
           it.li.style.display = open === it.g ? '' : 'none';
         }
         if (btn) btn.classList.add('twk-nq-in');
+        /* השלב הראשון יושב באותה שורה עם הכותרת: לפרוס אותו על כל הרוחב כמו שאר השלבים */
+        if (isFirst) { it.li.style.flexWrap = 'wrap'; it.li.style.alignItems = 'stretch'; if (btn) { btn.style.width = '100%'; btn.style.flex = '0 0 100%'; btn.style.boxSizing = 'border-box'; } }
         /* סגור: בשורה הראשונה נשארת רק הכותרת, בלי ריווח של השלב שמתחתיה */
         var shut = open !== it.g;
         [].slice.call(it.li.children).forEach(function (c) { if (!c.classList.contains('twk-nq-h')) c.style.display = shut ? 'none' : ''; });
