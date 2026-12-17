@@ -179,3 +179,17 @@
     }, 500);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* סדר הקורסים 1-4 בדף התוכניות שלי (17.12.26). הקוד ב-programs-order.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var t = setInterval(function () {
+      if (!/\/account\/programs/.test(location.pathname)) return;
+      clearInterval(t);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/programs-order.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    }, 700);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();

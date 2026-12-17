@@ -1,0 +1,28 @@
+/* סדר הקורסים של ההכשרה בדף "התוכניות שלי" (חן, 17.12.26): 1 מקצועית, 2 עסקית, 3 בונוסים, 4 המשחקים. */
+(function () {
+  if (window.__twkOrder) return; window.__twkOrder = 1;
+  var R = { '6a5b458b': 1, 'c34e27f0': 2, '7b1cb202': 3, 'b0f07b62': 4 };
+  function run() {
+    if (!/\/account\/programs/.test(location.pathname)) return;
+    var links = [].slice.call(document.querySelectorAll('a[href*="/participant-page/"]'));
+    if (!links.length) return;
+    var training = links.some(function (a) { var m = /participant-page\/(6a5b458b|c34e27f0|7b1cb202)/.exec(a.href); return m; });
+    if (!training) return; /* רק למי שבהכשרה */
+    links.forEach(function (a) {
+      var card = a, p = a.parentElement;
+      while (p && p !== document.body && p.querySelectorAll('a[href*="/participant-page/"]').length < Math.min(2, links.length)) { card = p; p = p.parentElement; }
+      if (!p || p === document.body) return;
+      var m = /participant-page\/([0-9a-f]{8})/.exec(a.href), n = m && R[m[1]];
+      var cs = getComputedStyle(p);
+      if (!/flex|grid/.test(cs.display)) { p.style.display = 'flex'; p.style.flexDirection = 'column'; }
+      var want = String(n ? n - 10 : 0);
+      if (card.style.order !== want) card.style.order = want;
+      if (n && !a.querySelector('.twk-num')) {
+        var b = document.createElement('span'); b.className = 'twk-num'; b.textContent = n;
+        b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#EF406E;font:800 16px Rubik,Arial,sans-serif;margin-inline-end:8px;box-shadow:0 0 0 2px #FBC5D6;vertical-align:middle';
+        a.insertBefore(b, a.firstChild);
+      }
+    });
+  }
+  setInterval(run, 800);
+})();
