@@ -165,3 +165,17 @@
     }, 1000);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* כפתור המשחקים בדף /kids וטיימר עד מוצאי שבת בדפי הנחיתה (17.12.26). הקוד ב-landing-extras.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var t = setInterval(function () {
+      if (!/^\/(kids|book|course|teach)\/?$/.test(location.pathname)) return;
+      clearInterval(t);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/landing-extras.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    }, 500);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
