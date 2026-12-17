@@ -194,6 +194,20 @@
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
+/* מסך מלא של המשחקים בתוך אותו עמוד, בלי לשונית חדשה (18.12.26). הקוד ב-fs-overlay.js. בכל דפי האתר. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/fs-overlay.js?v=1';
+    s.async = true; (document.head || document.documentElement).appendChild(s);
+    /* משחקים רחוקים ישנים ומתעוררים כשמתקרבים אליהם (18.12.26). הקוד ב-lazy-games.js. */
+    var z = document.createElement('script');
+    z.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/lazy-games.js?v=1';
+    z.async = true; (document.head || document.documentElement).appendChild(z);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
 /* רשימת סימני הניקוד בתוך "קוראים בקלות" בקורס המשחקים (17.12.26). הקוד ב-niqqud-groups.js. */
 (function () {
   try {
