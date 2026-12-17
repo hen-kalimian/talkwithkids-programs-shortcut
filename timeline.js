@@ -41,7 +41,14 @@
       var n = 0;
       function step() {
         if (me !== job || done || Date.now() - t0 > 20000) return stop();
-        var f = fig.querySelector('iframe');
+        var f = fig.querySelector('iframe'), v = fig.querySelector('video');
+        if (v && !f && v.readyState > 0) {
+          /* סרטון שמאוחסן בוויקס: נגן רגיל, קופצים ישירות */
+          if (v.currentTime >= t - 2 && v.currentTime < t + 20) { if (v.paused) v.play().catch(function () {}); done = true; return stop(); }
+          v.currentTime = t; v.play().catch(function () {});
+          return;
+        }
+        if (!f && v) return;
         if (!f) {
           if (!clicked) { var p = fig.querySelector('[data-hook="video-player"]') || fig; var k = p.querySelector('button,[role="button"]') || p; k.click(); clicked = true; }
           return;
