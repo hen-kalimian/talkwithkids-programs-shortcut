@@ -12,7 +12,7 @@
       var m = document.querySelector('meta[name="viewport"]'); if (!m) return;
       if (!m.hasAttribute('data-twk-orig')) { if (!/device-width/.test(m.content)) return; m.setAttribute('data-twk-orig', m.content) }
       var a = screen.width, b = screen.height, dw = matchMedia('(orientation: portrait)').matches ? Math.min(a, b) : Math.max(a, b);
-      var want = dw < NEED ? 'width=' + NEED : m.getAttribute('data-twk-orig');
+      var want = dw < NEED ? 'width=' + NEED + ', initial-scale=' + (dw / NEED).toFixed(3) + ', minimum-scale=' + (dw / NEED).toFixed(3) : m.getAttribute('data-twk-orig');
       if (m.content !== want) m.content = want;
     }
     fit();

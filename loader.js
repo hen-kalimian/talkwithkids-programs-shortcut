@@ -3,7 +3,7 @@
   try {
     if (window.top !== window.self || !((navigator.maxTouchPoints || 0) > 0)) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/tablet-fit.js?v=1';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/tablet-fit.js?v=2';
     (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
