@@ -1,3 +1,13 @@
+/* טאבלט לאורך: העמוד מותאם לרוחב המסך במקום להיחתך בצד (18.12.26). הקוד ב-tablet-fit.js. ראשון, לפני שהעמוד מצויר. */
+(function () {
+  try {
+    if (window.top !== window.self || !((navigator.maxTouchPoints || 0) > 0)) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/tablet-fit.js?v=1';
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
 /* חלונית הסבר "קיצור דרך למסך הבית" שנפתחת מעל דף הקורסים באתר talkwithkids.co.il.
    נטענת כקוד מותאם בוויקס. פועלת רק בדף /account/programs כשיש בכתובת shortcut=1 (הלחצן בשיעורים מוביל אליו).
    בנוסף מחליפה את האייקון והשם של הקיצור ללוגו של חן ול"התוכניות שלי", כדי שהקיצור יהיה של האתר ולא של דף ההסבר. */
@@ -230,7 +240,7 @@
       if (!/\/participant-page\//.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=2';
       s.async = true; document.head.appendChild(s);
     }, 900);
   } catch (e) { /* לא שוברים את האתר */ }

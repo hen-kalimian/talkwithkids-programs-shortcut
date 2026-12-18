@@ -51,6 +51,9 @@
     var st = el('style'); st.textContent =
       '.twa,.twa *{box-sizing:border-box;font-family:Rubik,"Open Sans",Arial,sans-serif}.twa{direction:rtl;position:fixed;left:16px;bottom:18px;z-index:99990}'
       + '.twa-b{display:flex;align-items:center;gap:8px;border:3px solid #fff;border-radius:999px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 4px #FBC5D6,0 8px 20px rgba(239,64,110,.3)}'
+      + '.twa-b svg{width:20px;height:20px;flex:none}'
+      /* נייד וטאבלט (חן, 18.12.26): הכפתור הגדול כיסה את הפינה של המשחקים, ילדים לחצו עליו במקום על המשחק. עיגול קטן בפינה */
+      + '@media (max-width:1100px),(pointer:coarse){.twa{left:8px;bottom:8px}.twa-b{width:46px;height:46px;padding:0;justify-content:center;border-width:2px;box-shadow:0 0 0 3px #FBC5D6,0 4px 10px rgba(239,64,110,.25);opacity:.9}.twa-b span{display:none}.twa-p{bottom:56px}}'
       + '.twa-p{display:none;position:absolute;left:0;bottom:62px;width:min(360px,calc(100vw - 32px));max-height:min(560px,72vh);background:#fff;border:2px solid #FBC5D6;border-radius:22px;box-shadow:0 12px 34px rgba(184,35,107,.2);flex-direction:column;overflow:hidden}.twa.on .twa-p{display:flex}'
       + '.twa-t{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FDE1EA;color:#B8236B;font-weight:700;font-size:17px}.twa-x{border:0;background:#fff;color:#B8236B;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}'
       + '.twa-i{margin:12px 12px 4px;padding:12px 16px;border:2px solid #FBC5D6;border-radius:999px;font-size:16px;color:#27413C;outline:none;direction:rtl}.twa-i:focus{border-color:#EF406E}'
@@ -65,7 +68,7 @@
     var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את מחפשת?'; i.setAttribute('aria-label', 'חיפוש בשיעורים');
     var l = el('div', 'twa-l'); render(l, '');
     p.appendChild(t); p.appendChild(i); p.appendChild(l); root.appendChild(p);
-    var b = el('button', 'twa-b', 'העוזרת האישית של חן'); b.type = 'button'; root.appendChild(b);
+    var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
     b.onclick = function () {
       root.classList.toggle('on');
       if (!data) fetch(BASE + 'assistant-index.json?v=1').then(function (r) { return r.json(); }).then(function (j) { data = j; render(l, i.value); });
