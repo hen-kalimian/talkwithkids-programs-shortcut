@@ -1,4 +1,4 @@
-/* "העוזרת האישית של חן": כפתור צף בארבעת קורסי ההכשרה (חן, 17.12.26). חיפוש בשיעורים ובנושאי צירי הזמן, עם קישור לשיעור. בלי מחירים.
+/* "העוזרת האישית של חן": רק בהכשרה המקצועית והעסקית (חן, 17-18.12.26). עונה בציטוט מתוך השיעורים ומתוך התשובות של חן בקבוצה, ובהנחיות התמחור שלה. שום מידע אחר עליה.
    הנתונים ב-assistant-index.json (רק שמות שיעורים ונושאים, בלי תמלולים). */
 (function () {
   if (window.top !== window.self || window.__twkAssist) return; window.__twkAssist = 1;
@@ -32,13 +32,48 @@
     return res.sort(function (a, b) { return b.score - a.score; }).slice(0, 8);
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  /* 18.12.26: תשובה בציטוט. חן: "משפט פתיחה שאומר התשובה שלי לקוחה מתוך השיעורים של חן ואז יראו ציטוט".
+     השירות הפרטי (גוגל, הידע בדרייב של חן): תמלולי ההכשרה המקצועית והעסקית, התשובות של חן בקבוצת ההכשרה והנחיות התמחור שלה. */
+  var API = 'https://script.google.com/macros/s/AKfycbyvMzHmPuuCC9JVa40mXYSh07Q0oeLOPERYimC0fxgvX8ocdMUW5J7V2nxqgqhE4j340w/exec';
+  var INTRO = { lesson: 'התשובה שלי לקוחה מתוך השיעורים של חן:', wa: 'התשובה שלי לקוחה מתוך התשובות של חן בקבוצת ההכשרה:', price: 'התשובה שלי לקוחה מתוך ההנחיות של חן:' };
+  var reqN = 0;
+  function quote(box, r) {
+    var c = el('div', 'twa-ans');
+    c.appendChild(el('p', 'twa-intro', INTRO[r.k] || INTRO.lesson));
+    c.appendChild(el('blockquote', 'twa-q', (r.k === 'lesson' ? '"…' : '"') + r.x.trim() + (r.k === 'lesson' ? '…"' : '"')));
+    if (r.k === 'lesson') {
+      c.appendChild(el('small', 'twa-src', r.p + ' · ' + r.l + (r.tp ? ' · ' + r.tp : '') + ' · בדקה ' + r.at));
+      var a = el('a', 'twa-go', 'לצפייה בשיעור'); a.href = r.u.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); c.appendChild(a);
+    }
+    box.appendChild(c);
+  }
+  function ask(box, q, n, more) {
+    var my = ++reqN;
+    if (!more) { box.textContent = ''; box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...')); }
+    fetch(API + '?n=' + n + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+      if (my !== reqN) return;
+      var res = (j && j.ok && j.results) || [];
+      if (!more) box.textContent = '';
+      var start = more ? box.querySelectorAll('.twa-ans').length : 0;
+      var mb = box.querySelector('.twa-more'); if (mb) mb.remove();
+      if (!res.length) { if (!more) oldRender(box, q); return; }
+      res.slice(start).forEach(function (r) { quote(box, r); });
+      if (!more && res.length >= n) { var b = el('button', 'twa-more', 'עוד תשובות'); b.type = 'button'; b.onclick = function () { b.textContent = 'רגע...'; ask(box, q, 8, true); }; box.appendChild(b); }
+      if (more && res.length <= start) box.appendChild(el('p', 'twa-hint', 'אלה כל התשובות שמצאתי.'));
+    }).catch(function () { if (my === reqN && !more) oldRender(box, q); });
+  }
   function render(box, q) {
     box.textContent = '';
-    if (!q.trim()) { box.appendChild(el('p', 'twa-hint', 'אפשר לשאול אותי איפה מדברים על כל נושא, למשל: צליל פותח, פרסום ממומן, מיפוי, שיחה עם הורים')); return; }
-    if (!data) { box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...')); return; }
+    if (!q.trim()) { box.appendChild(el('p', 'twa-hint', 'אפשר לשאול אותי כל שאלה על ההכשרה, למשל: כמה לגבות על הכנה לכיתה א\'? מה עושים עם ילד שמתקשה להתרכז בקבוצה?')); return; }
+    ask(box, q, 3, false);
+  }
+  /* גיבוי: חיפוש בשמות השיעורים ובנושאים, אם השירות לא ענה */
+  function oldRender(box, q) {
+    box.textContent = '';
+    if (!data) { box.appendChild(el('p', 'twa-hint', 'לא מצאתי תשובה לשאלה הזו. אפשר לנסות במילים אחרות.')); return; }
     var res = search(q);
-    if (!res.length) { box.appendChild(el('p', 'twa-hint', 'לא מצאתי שיעור על זה. אפשר לנסות במילים אחרות או במילה אחת.')); return; }
-    box.appendChild(el('p', 'twa-hint', 'מצאתי לך את זה כאן:'));
+    if (!res.length) { box.appendChild(el('p', 'twa-hint', 'לא מצאתי תשובה לשאלה הזו. אפשר לנסות במילים אחרות.')); return; }
+    box.appendChild(el('p', 'twa-hint', 'לא מצאתי ציטוט מדויק, אבל על הנושא הזה מדברים כאן:'));
     res.forEach(function (x) {
       var a = el('a', 'twa-res'); a.href = '/participant-page/' + x.d.p + '/step/' + x.d.id;
       a.appendChild(el('small', '', x.d.n + ' · ' + x.d.s));
@@ -61,13 +96,17 @@
       + '.twa-i{margin:12px 12px 4px;padding:12px 16px;border:2px solid #FBC5D6;border-radius:999px;font-size:16px;color:#27413C;outline:none;direction:rtl}.twa-i:focus{border-color:#EF406E}'
       + '.twa-l{overflow-y:auto;padding:6px 12px 14px}.twa-hint{margin:8px 6px;font-size:14px;line-height:1.5;color:#5C6F6A}'
       + '.twa-res{display:block;text-decoration:none!important;background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:8px;color:#27413C!important;text-align:right}.twa-res:hover{border-color:#EF406E}'
+      + '.twa-ans{background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:10px;text-align:right}.twa-intro{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#B8236B}'
+      + '.twa-q{margin:0;padding:2px 10px 2px 0;border-right:3px solid #FBC5D6;font-size:14.5px;line-height:1.6;color:#27413C;white-space:pre-line;overflow-wrap:anywhere}'
+      + '.twa-src{display:block;margin-top:6px;font-size:12px;color:#7b8791}.twa-go{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#EF406E!important;text-decoration:underline!important}'
+      + '.twa-more{display:block;margin:12px auto 4px;border:2px solid #FBC5D6;background:#fff;color:#B8236B;font-weight:700;font-size:14px;border-radius:999px;padding:8px 22px;cursor:pointer}'
       + '.twa-res small{display:block;font-size:12px;color:#7b8791}.twa-res b{display:block;font-size:15px;color:#B8236B;margin:2px 0}'
       + '.twa-res span{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.5;margin-top:4px}.twa-res i{font-style:normal;flex:none;min-width:44px;text-align:center;background:#FDE3EA;color:#B8236B;border-radius:8px;font-size:12px;direction:ltr}';
     document.head.appendChild(st);
     root = el('div', 'twa');
     var p = el('div', 'twa-p'), t = el('div', 'twa-t', 'העוזרת האישית של חן'), x = el('button', 'twa-x', '×');
     x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); t.appendChild(x);
-    var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את מחפשת?'; i.setAttribute('aria-label', 'חיפוש בשיעורים');
+    var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את רוצה לשאול?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
     var l = el('div', 'twa-l'); render(l, '');
     p.appendChild(t); p.appendChild(i); p.appendChild(l); root.appendChild(p);
     var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
@@ -76,7 +115,8 @@
       if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); render(l, i.value); });
     };
     x.onclick = function () { root.classList.remove('on'); };
-    var tm; i.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { render(l, i.value); }, 250); };
+    var tm; i.oninput = function () { clearTimeout(tm); if (!i.value.trim()) { render(l, ''); return; } if (i.value.trim().length < 3) return; tm = setTimeout(function () { render(l, i.value); }, 900); };
+    i.onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(tm); render(l, i.value); } };
   }
   setInterval(function () {
     var on = IDS.test(location.pathname);
