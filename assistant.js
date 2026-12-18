@@ -54,7 +54,7 @@
       + '.twa-b svg{width:20px;height:20px;flex:none}'
       /* נייד וטאבלט (חן, 18.12.26): הכפתור הגדול כיסה את הפינה של המשחקים, ילדים לחצו עליו במקום על המשחק. עיגול קטן בפינה */
       /* מחשב (חן, 18.12.26): למעלה בפינה השמאלית הריקה, מול "לרשימת הקורסים", כדי לא לשבת על המשחקים בגלילה */
-      + '@media (min-width:1101px) and (pointer:fine){.twa{top:10px;bottom:auto}.twa-b{padding:8px 16px;font-size:14px}.twa-p{top:56px;bottom:auto}}'
+      + '@media (min-width:1101px) and (pointer:fine){.twa{top:10px;bottom:auto}.twa-b{padding:8px 16px;font-size:14px}.twa-p{top:56px;bottom:auto;height:min(560px,75vh)}}'
       + '@media (max-width:1100px),(pointer:coarse){.twa{left:8px;bottom:8px}.twa-b{width:46px;height:46px;padding:0;justify-content:center;border-width:2px;box-shadow:0 0 0 3px #FBC5D6,0 4px 10px rgba(239,64,110,.25);opacity:.9}.twa-b span{display:none}.twa-p{bottom:56px}}'
       + '.twa-p{display:none;position:absolute;left:0;bottom:62px;width:min(360px,calc(100vw - 32px));max-height:min(560px,72vh);background:#fff;border:2px solid #FBC5D6;border-radius:22px;box-shadow:0 12px 34px rgba(184,35,107,.2);flex-direction:column;overflow:hidden}.twa.on .twa-p{display:flex}'
       + '.twa-t{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FDE1EA;color:#B8236B;font-weight:700;font-size:17px}.twa-x{border:0;background:#fff;color:#B8236B;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}'
