@@ -34,17 +34,32 @@
       document.head.appendChild(fl);
     }
 
-    var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', hourCycle: 'h23', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric' });
-    function left() {
+    /* הטיימר סופר עד מוצאי שבת ב-23:00 (שעון ישראל). התאריך והסיום נקבעים בקובץ promo-week.json שהסוכן "תאריך המבצע" מעדכן כל מוצאי שבת ב-23:00.
+       אם הקובץ לא נטען או לא עודכן, הטיימר מחשב לבד את מוצאי השבת הקרובה, כך שהוא תמיד נכון. */
+    var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+    var PROMO = null;
+    try { fetch('https://hen-kalimian.github.io/talkwithkids-programs-shortcut/promo-week.json?cb=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.json(); }).then(function (j) { PROMO = j; }).catch(function () {}); } catch (e) {}
+    function info() {
       var p = {}; fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-      var d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
-      var s = 7 * 86400 - 1 - (d * 86400 + (+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second));
-      s = Math.max(s, 0);
-      return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+      var dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+      var sod = (+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second);
+      var today = Date.UTC(+p.year, +p.month - 1, +p.day);
+      var days = (6 - dow + 7) % 7, secs = days * 86400 + 23 * 3600 - sod;
+      if (secs <= 0) { days += 7; secs += 7 * 86400; }
+      var end = new Date(today + days * 86400000);
+      var lbl = end.getUTCDate() + '.' + (end.getUTCMonth() + 1);
+      var m = PROMO && /^(\d{1,2})\.(\d{1,2})\.(\d{2})$/.exec(PROMO.endDate || '');
+      if (m) {
+        var fd = Date.UTC(2000 + +m[3], +m[2] - 1, +m[1]), fs = Math.round((fd - today) / 86400000) * 86400 + 23 * 3600 - sod;
+        if (fs > 0 && fs <= 8 * 86400) { secs = fs; lbl = +m[1] + '.' + +m[2]; }
+      }
+      return { s: secs, lbl: lbl };
     }
     function paint() {
-      var v = left();
+      var f = info(), s = f.s, v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
       document.querySelectorAll('.twk-timer i').forEach(function (e, i) { e.textContent = (v[i % 4] < 10 ? '0' : '') + v[i % 4]; });
+      var txt = 'ההטבה מסתיימת במוצאי שבת, ' + f.lbl;
+      document.querySelectorAll('.twk-timer b.t').forEach(function (e) { if (e.textContent !== txt) e.textContent = txt; });
     }
     function make() {
       var t = document.createElement('div'); t.className = 'twk-timer'; t.setAttribute('role', 'timer');
