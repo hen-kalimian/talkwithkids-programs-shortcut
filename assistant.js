@@ -2,7 +2,7 @@
    הנתונים ב-assistant-index.json (רק שמות שיעורים ונושאים, בלי תמלולים). */
 (function () {
   if (window.top !== window.self || window.__twkAssist) return; window.__twkAssist = 1;
-  var IDS = /\/participant-page\/(6a5b458b|c34e27f0|7b1cb202|b0f07b62)/;
+  var IDS = /\/participant-page\/(6a5b458b|c34e27f0)/; /* חן, 18.12.26: העוזרת רק בהכשרה המקצועית ובהכשרה העסקית, ומדברת רק עליהן ובלי מחירים */
   var BASE = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/', data = window.__twkAssistData || null, root = null;
   var STOP = /^(איך|מה|איפה|יש|את|של|על|עם|אני|לי|זה|כמה|מתי|למה|או|גם|לא|אם|כדי|צריך|צריכה|אפשר|ילד|רוצה|מוצאת|שיעור|הדרכה)$/;
   function norm(x) { return (x || '').replace(/[\u0591-\u05C7]/g, '').replace(/[^\u05d0-\u05eaa-zA-Z0-9 ]/g, ' ').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ').toLowerCase(); }
@@ -73,7 +73,7 @@
     var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
     b.onclick = function () {
       root.classList.toggle('on');
-      if (!data) fetch(BASE + 'assistant-index.json?v=1').then(function (r) { return r.json(); }).then(function (j) { data = j; render(l, i.value); });
+      if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); render(l, i.value); });
     };
     x.onclick = function () { root.classList.remove('on'); };
     var tm; i.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { render(l, i.value); }, 250); };
