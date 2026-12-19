@@ -20,13 +20,13 @@
       '@keyframes twkNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}' +
       '@media(max-width:600px){.twk-games-btn{width:292px!important;height:60px!important;gap:8px;padding:0 10px!important}.twk-games-btn .wixui-button__label{font-size:19px!important}.twk-games-btn .twk-ico{width:44px;height:44px;background-size:38px}}' +
       '@media(prefers-reduced-motion:reduce){.twk-games-btn .twk-ico,.twk-games-btn .twk-arr{animation:none}}' +
-      '.twk-timer{grid-column:1/-1;width:100%;box-sizing:border-box;direction:rtl;text-align:center;padding:10px 8px 12px;background:linear-gradient(180deg,#FFF3F6,#FDE1EA);font-family:Rubik,"Open Sans",Arial,sans-serif;position:absolute;left:50%;transform:translateX(-50%);border-radius:22px;max-width:520px;z-index:5}' +
-      '.twk-timer,.twk-timer *{font-family:Rubik,Arial,sans-serif!important}.twk-timer b.t{display:block;color:#B8236B;font-size:19px;font-weight:800;line-height:1.3;margin-bottom:7px}' +
-      '.twk-timer .r{display:flex;gap:8px;justify-content:center}' +
-      '.twk-timer .u{background:#fff;border:2px solid #FBC5D6;border-radius:16px;min-width:66px;padding:6px 4px 5px;box-shadow:0 4px 12px rgba(184,35,107,.10);box-sizing:border-box}' +
-      '.twk-timer .u i{display:block;font-style:normal;font-weight:800;font-size:27px;line-height:1.1;color:#EF406E;font-variant-numeric:tabular-nums}' +
-      '.twk-timer .u s{display:block;text-decoration:none;font-size:13px;line-height:1.2;color:#27413C;margin-top:1px}' +
-      '@media(max-width:600px){.twk-timer b.t{font-size:17px}.twk-timer .u{min-width:60px}.twk-timer .u i{font-size:24px}}';
+      '.twk-timer{grid-column:1/-1;width:100%;box-sizing:border-box;direction:rtl;text-align:center;padding:7px 8px 8px;background:linear-gradient(180deg,#FFF3F6,#FDE1EA);font-family:Rubik,"Open Sans",Arial,sans-serif;position:absolute;left:50%;transform:translateX(-50%);border-radius:22px;max-width:380px;z-index:5}' +
+      '.twk-timer,.twk-timer *{font-family:Rubik,Arial,sans-serif!important}.twk-timer b.t{display:block;color:#B8236B;font-size:15px;font-weight:800;line-height:1.3;margin-bottom:5px}' +
+      '.twk-timer .r{display:flex;gap:6px;justify-content:center;direction:ltr}' +
+      '.twk-timer .u{background:#fff;border:2px solid #FBC5D6;border-radius:12px;min-width:54px;padding:3px 4px 3px;box-shadow:0 3px 8px rgba(184,35,107,.10);box-sizing:border-box}' +
+      '.twk-timer .u i{display:block;font-style:normal;font-weight:800;font-size:21px;line-height:1.1;color:#EF406E;font-variant-numeric:tabular-nums}' +
+      '.twk-timer .u s{display:block;text-decoration:none;font-size:11px;line-height:1.2;color:#27413C;margin-top:0}' +
+      '@media(max-width:600px){.twk-timer{max-width:330px}.twk-timer b.t{font-size:14px}.twk-timer .u{min-width:52px}.twk-timer .u i{font-size:19px}}';
     document.head.appendChild(css);
     if (/^\/(kids|book|course|teach)\/?$/.test(location.pathname)) {
       var fl = document.createElement('link'); fl.rel = 'stylesheet';
@@ -67,6 +67,7 @@
       ['ימים', 'שעות', 'דקות', 'שניות'].forEach(function (l) { h += '<div class="u"><i>00</i><s>' + l + '</s></div>'; });
       t.innerHTML = h + '</div>'; return t;
     }
+    function place(s, t, h) { t.setAttribute('data-h', String(h)); s.style.setProperty('margin-top', (h + 12) + 'px', 'important'); t.style.top = -(h + 6) + 'px'; }
     function ensure() {
       var path = location.pathname.replace(/\/+$/, '');
       if (path === '/kids') {
@@ -87,15 +88,14 @@
           if (s.querySelector('iframe')) s = f.closest('[id^="comp-"]') || s;
           if (targets.indexOf(s) < 0) targets.push(s);
         });
-        var added = false, mob = window.innerWidth < 600, H = mob ? 109 : 115;
+        var added = false;
         targets.forEach(function (s) {
-          if (s.querySelector(':scope > .twk-timer')) return;
+          var ex = s.querySelector(':scope > .twk-timer');
+          if (ex) { var he = ex.offsetHeight; if (he && ex.getAttribute('data-h') !== String(he)) place(s, ex, he); return; }
           var t = make();
-          s.style.setProperty('margin-top', (H + 12) + 'px', 'important');
           if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
           s.style.setProperty('overflow', 'visible', 'important');
-          t.style.top = -(H + 6) + 'px';
-          s.appendChild(t); added = true;
+          s.appendChild(t); place(s, t, t.offsetHeight || 86); added = true;
         });
         if (added) paint();
       }
