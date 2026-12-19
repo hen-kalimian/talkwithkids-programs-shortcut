@@ -89,14 +89,14 @@
     var st = el('style'); st.textContent =
       '.twa,.twa *{box-sizing:border-box;font-family:Rubik,"Open Sans",Arial,sans-serif}.twa{direction:rtl;position:fixed;left:16px;bottom:18px;z-index:99990}'
       + '.twa-b{display:flex;align-items:center;gap:8px;border:3px solid #fff;border-radius:999px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 4px #FBC5D6,0 8px 20px rgba(239,64,110,.3)}'
-      + '.twa-b svg{width:22px;height:22px;flex:none}'
+      + '.twa-b svg{width:26px;height:26px;flex:none}'
       /* נייד וטאבלט (חן, 18.12.26): הכפתור הצף כיסה את הפינה של המשחקים, ילדים לחצו עליו במקום על המשחק. עיגול קטן בראש העמוד, שנגלל עם העמוד ולא צף מעל המשחקים */
       /* מחשב (חן, 18.12.26): למעלה בפינה השמאלית הריקה, מול "לרשימת הקורסים", כדי לא לשבת על המשחקים בגלילה */
       + '@media (min-width:1101px) and (pointer:fine){.twa{top:10px;bottom:auto}.twa-b{padding:8px 16px;font-size:14px}.twa-p{top:56px;bottom:auto;height:min(560px,75vh)}}'
       + '@media (max-width:1100px),(pointer:coarse){.twa{position:absolute;left:8px;top:6px;bottom:auto}.twa-b{width:46px;height:46px;padding:0;justify-content:center;border-width:2px;box-shadow:0 0 0 3px #FBC5D6,0 4px 10px rgba(239,64,110,.25);opacity:.9}.twa-b span{display:none}.twa-p{top:54px;bottom:auto;height:min(520px,70vh)}}'
       + '.twa-p{display:none;position:absolute;left:0;bottom:62px;width:min(360px,calc(100vw - 32px));max-height:min(560px,72vh);background:#fff;border:2px solid #FBC5D6;border-radius:22px;box-shadow:0 12px 34px rgba(184,35,107,.2);flex-direction:column;overflow:hidden}.twa.on .twa-p{display:flex}'
       + '.twa-t{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FDE1EA;color:#B8236B;font-weight:700;font-size:17px}.twa-x{border:0;background:#fff;color:#B8236B;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}'
-      + '.twa-i{margin:12px 12px 4px;padding:12px 16px;border:2px solid #FBC5D6;border-radius:999px;font-size:16px;color:#27413C;outline:none;direction:rtl}.twa-i:focus{border-color:#EF406E}'
+      + '.twa-i{display:block;width:calc(100% - 24px);margin:12px 12px 4px;padding:9px 18px;border:1.5px solid #FBC5D6;border-radius:22px;font-size:13.5px;font-weight:400;line-height:1.55;letter-spacing:.1px;color:#3a4f4a;background:#FFFCFD;outline:none;direction:rtl;resize:none;overflow:hidden}.twa-i::placeholder{color:#9AA8A4;font-weight:300;font-size:13px}.twa-i:focus{border-color:#EF406E}@media (pointer:coarse){.twa-i{font-size:16px}.twa-i::placeholder{font-size:14px}}.twa-tt{display:flex;align-items:center;gap:8px}.twa-av{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#fff;color:#EF406E;align-items:center;justify-content:center;font-style:normal;flex:none}.twa-av svg{width:22px;height:22px}'
       + '.twa-l{overflow-y:auto;padding:6px 12px 14px}.twa-hint{margin:8px 6px;font-size:14px;line-height:1.5;color:#5C6F6A}'
       + '.twa-res{display:block;text-decoration:none!important;background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:8px;color:#27413C!important;text-align:right}.twa-res:hover{border-color:#EF406E}'
       + '.twa-ans{background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:10px;text-align:right}.twa-intro{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#B8236B}'
@@ -107,19 +107,20 @@
       + '.twa-res span{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.5;margin-top:4px}.twa-res i{font-style:normal;flex:none;min-width:44px;text-align:center;background:#FDE3EA;color:#B8236B;border-radius:8px;font-size:12px;direction:ltr}';
     document.head.appendChild(st);
     root = el('div', 'twa');
-    var p = el('div', 'twa-p'), t = el('div', 'twa-t', 'העוזרת האישית של חן'), x = el('button', 'twa-x', '×');
+    var p = el('div', 'twa-p'), t = el('div', 'twa-t', ''), tt = el('span', 'twa-tt', ''), x0 = 0, x = el('button', 'twa-x', '×');
+    tt.innerHTML = '<i class="twa-av"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v3"/><circle cx="16" cy="3" r="1.4" fill="currentColor" stroke="none"/><rect x="5" y="7.5" width="22" height="17" rx="6.5"/><path d="M2.5 14.5v4M29.5 14.5v4"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="20.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><path d="M11 19.6c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5"/><path d="M12 24.5v2.5M20 24.5v2.5"/></svg></i>חנה, העוזרת האישית של חן'; t.appendChild(tt);
     x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); t.appendChild(x);
-    var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את רוצה לשאול?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
+    var i = el('textarea', 'twa-i'); i.rows = 2; i.placeholder = 'אני חנה, העוזרת האישית של חן.\nהתשובות שלי מתוך הדברים שחן אמרה בהדרכות.'; i.setAttribute('aria-label', 'שאלה לעוזרת');
     var l = el('div', 'twa-l'); render(l, '');
     p.appendChild(t); p.appendChild(i); p.appendChild(l); root.appendChild(p);
-    var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="11.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
+    var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'חנה, העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v3"/><circle cx="16" cy="3" r="1.4" fill="currentColor" stroke="none"/><rect x="5" y="7.5" width="22" height="17" rx="6.5"/><path d="M2.5 14.5v4M29.5 14.5v4"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="20.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><path d="M11 19.6c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5"/><path d="M12 24.5v2.5M20 24.5v2.5"/></svg><span>חנה, העוזרת האישית</span>'; root.appendChild(b);
     b.onclick = function () {
       root.classList.toggle('on');
       if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); if (!i.value.trim()) render(l, ''); });
     };
     x.onclick = function () { root.classList.remove('on'); };
     var tm; i.oninput = function () { clearTimeout(tm); if (!i.value.trim()) { render(l, ''); return; } if (i.value.trim().length < 3) return; tm = setTimeout(function () { render(l, i.value); }, 900); };
-    i.onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(tm); render(l, i.value); } };
+    i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); render(l, i.value); } };
   }
   setInterval(function () {
     var on = IDS.test(location.pathname);
