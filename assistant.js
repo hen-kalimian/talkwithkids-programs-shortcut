@@ -89,7 +89,7 @@
     var st = el('style'); st.textContent =
       '.twa,.twa *{box-sizing:border-box;font-family:Rubik,"Open Sans",Arial,sans-serif}.twa{direction:rtl;position:fixed;left:16px;bottom:18px;z-index:99990}'
       + '.twa-b{display:flex;align-items:center;gap:8px;border:3px solid #fff;border-radius:999px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 4px #FBC5D6,0 8px 20px rgba(239,64,110,.3)}'
-      + '.twa-b svg{width:20px;height:20px;flex:none}'
+      + '.twa-b svg{width:22px;height:22px;flex:none}'
       /* נייד וטאבלט (חן, 18.12.26): הכפתור הצף כיסה את הפינה של המשחקים, ילדים לחצו עליו במקום על המשחק. עיגול קטן בראש העמוד, שנגלל עם העמוד ולא צף מעל המשחקים */
       /* מחשב (חן, 18.12.26): למעלה בפינה השמאלית הריקה, מול "לרשימת הקורסים", כדי לא לשבת על המשחקים בגלילה */
       + '@media (min-width:1101px) and (pointer:fine){.twa{top:10px;bottom:auto}.twa-b{padding:8px 16px;font-size:14px}.twa-p{top:56px;bottom:auto;height:min(560px,75vh)}}'
@@ -112,7 +112,7 @@
     var i = el('input', 'twa-i'); i.type = 'search'; i.placeholder = 'מה את רוצה לשאול?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
     var l = el('div', 'twa-l'); render(l, '');
     p.appendChild(t); p.appendChild(i); p.appendChild(l); root.appendChild(p);
-    var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
+    var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="11.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
     b.onclick = function () {
       root.classList.toggle('on');
       if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); if (!i.value.trim()) render(l, ''); });
