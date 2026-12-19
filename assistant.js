@@ -59,7 +59,7 @@
     if (r.k === 'lesson') {
       c.appendChild(el('b', 'twa-ttl', (r.l || '') + (r.tp ? ' - ' + r.tp : '')));
       var a = el('a', 'twa-go', 'לצפייה בשיעור לחצי כאן'); a.href = r.u.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); c.appendChild(a);
-      toggle(c, 'לתמלול התשובה מתוך הסרטון לחצי כאן', clip(r.x, 330));
+      if (r.x) toggle(c, 'לתמלול התשובה מתוך הסרטון לחצי כאן', clip(r.x, 330));
     } else if (r.k === 'wa') {
       toggle(c, 'לצפייה בתשובה של חן מקבוצת הוואטסאפ - לחצי כאן', clip(r.x, 380));
     } else {
@@ -74,8 +74,8 @@
     return terms(q).map(function (v) { return v[v.length - 1]; }).filter(function (t) { return t.length > 2 && !GENERIC.test(t); });
   }
   function cnt(text, t) { var n = 0, i = -1; text = norm(text); while ((i = text.indexOf(t, i + 1)) >= 0) n++; return n; }
-  function rerank(q, res) {
-    var D = distinct(q), seen = {};
+  function rerank(q, res, forceD) {
+    var D = forceD || distinct(q), seen = {};
     if (!D.length) return res;
     var scored = res.map(function (r, i) {
       var ttl = norm((r.l || '') + ' ' + (r.tp || '')), tx = r.x || '', tHit = 0, xHit = 0;
@@ -85,13 +85,27 @@
     scored.sort(function (a, b) { return (b.tHit - a.tHit) || (b.r.k === 'lesson') - (a.r.k === 'lesson') || (b.xHit - a.xHit) || (a.i - b.i); });
     return scored.map(function (x) { return x.r; }).filter(function (r) { if (r.k !== 'lesson') return true; var k = r.u + '|' + (r.tp || ''); if (seen[k]) return false; seen[k] = 1; return true; });
   }
+  /* 19.12.26: שאלה על אות בודדת ("איך מלמדים את האות ד"). המילה ד קצרה מדי לחיפוש ולכן הגיעו תשובות על "כיתה ד".
+     מוסיפים קודם את סרטון תומך הזיכרון של קבוצת האותיות, ומחפשים לפי נושא הוראת האותיות */
+  var LGROUPS = [['אבגד', 'א, ב, ג, ד'], ['הוזח', 'ה, ו, ז, ח'], ['טיכל', 'ט, י, כ, ל'], ['מנסע', 'מ, נ, ס, ע'], ['פצק', 'פ, צ, ק'], ['רשת', 'ר, ש, ת'], ['ךםןףץ', 'האותיות הסופיות']];
+  function letterOf(q) {
+    var m = /(?:^|\s)(?:ה)?אות(?:יות)?\s+(?:ה)?([א-ת])(?![א-ת])/.exec(q);
+    return m ? m[1] : '';
+  }
+  function letterEntry(L) {
+    var g = LGROUPS.filter(function (x) { return x[0].indexOf(L) >= 0; })[0]; if (!g) return null;
+    var fin = 'ךםןףץ'.indexOf(L) >= 0;
+    return { k: 'lesson', l: 'שיעור 1 - סיפורי תומכי הזיכרון לאותיות', tp: fin ? 'האותיות הסופיות' : 'האותיות ' + g[1] + ' (האות ' + L + ')', u: 'https://www.talkwithkids.co.il/participant-page/6a5b458b-c8db-4bbf-bd80-6d88798b5d10/step/a1ef9d9d-2b4d-4acf-a137-4cbb18f22969' };
+  }
   var PAGE = 4;
   function ask(box, q) {
     var my = ++reqN;
     box.textContent = ''; box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...'));
-    fetch(API + '?n=8&q=' + encodeURIComponent(q) + '&who=' + encodeURIComponent(who()) + '&course=' + encodeURIComponent(course())).then(function (r) { return r.json(); }).then(function (j) {
+    var LL = letterOf(q), aq = LL ? q + ' הקניית אותיות בעזרת תומכי זיכרון' : q;
+    fetch(API + '?n=8&q=' + encodeURIComponent(aq) + '&who=' + encodeURIComponent(who()) + '&course=' + encodeURIComponent(course())).then(function (r) { return r.json(); }).then(function (j) {
       if (my !== reqN) return;
-      var res = rerank(q, (j && j.ok && j.results) || []);
+      var res = rerank(q, (j && j.ok && j.results) || [], LL ? ['אותיות', 'תומכי'] : null);
+      if (LL) { var le = letterEntry(LL); if (le) res.unshift(le); }
       box.textContent = '';
       if (!res.length) { oldRender(box, q); return; }
       box.appendChild(el('p', 'twa-intro twa-head', res.some(function (r) { return r.k === 'lesson'; }) ? 'התשובה נמצאת בשיעורים הבאים:' : 'התשובה נמצאת כאן:'));
