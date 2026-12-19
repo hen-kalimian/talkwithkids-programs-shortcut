@@ -115,7 +115,7 @@
     var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>העוזרת האישית של חן</span>'; root.appendChild(b);
     b.onclick = function () {
       root.classList.toggle('on');
-      if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); render(l, i.value); });
+      if (!data) fetch(BASE + 'assistant-index.json?v=2').then(function (r) { return r.json(); }).then(function (j) { data = (j || []).filter(function (x) { return /^(6a5b458b|c34e27f0)/.test(x.p || '') }).map(function (x) { x.r = (x.r || []).filter(function (r) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test(r[1] || '') }); return x }).filter(function (x) { return !/מחיר|₪|שקל|הנחה|מבצע|עלות/.test((x.t || '') + (x.s || '')) }); if (!i.value.trim()) render(l, ''); });
     };
     x.onclick = function () { root.classList.remove('on'); };
     var tm; i.oninput = function () { clearTimeout(tm); if (!i.value.trim()) { render(l, ''); return; } if (i.value.trim().length < 3) return; tm = setTimeout(function () { render(l, i.value); }, 900); };
