@@ -53,7 +53,7 @@
   function ask(box, q, n, more) {
     var my = ++reqN;
     if (!more) { box.textContent = ''; box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...')); }
-    fetch(API + '?n=' + n + '&q=' + encodeURIComponent(q) + '&who=' + encodeURIComponent(who()) + '&c=' + encodeURIComponent(course()) + (more ? '&more=1' : '')).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(API + '?n=' + n + '&q=' + encodeURIComponent(q) + '&who=' + encodeURIComponent(who()) + '&course=' + encodeURIComponent(course()) + (more ? '&more=1' : '')).then(function (r) { return r.json(); }).then(function (j) {
       if (my !== reqN) return;
       var res = (j && j.ok && j.results) || [];
       if (!more) box.textContent = '';
