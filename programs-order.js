@@ -1,17 +1,22 @@
-/* סדר הקורסים של ההכשרה בדף "התוכניות שלי" (חן, 17.12.26): 1 מקצועית, 2 עסקית, 3 בונוסים, 4 המשחקים. */
+/* סדר הקורסים של ההכשרה בדף "התוכניות שלי" (חן, 17.12.26): 1 מקצועית, 2 עסקית, 3 בונוסים, 4 המשחקים.
+   19.12.26 (חן: "מי שיש לה גם וגם תראה מן הבהוב"): הרשימה מוסתרת עד שהסדר מוכן ומסודרת מיד בכל שינוי בעמוד (MutationObserver), לא רק כל 0.8 שנייה. */
 (function () {
   if (window.__twkOrder) return; window.__twkOrder = 1;
   var R = { '6a5b458b': 1, 'c34e27f0': 2, '7b1cb202': 3, 'b0f07b62': 4 };
+  var seen0 = 0, onPage = false;
+  function release() { var h = document.getElementById('twk-hold'); if (h) h.parentNode.removeChild(h); }
   function run() {
-    if (!/\/account\/programs/.test(location.pathname)) return;
+    var on = /\/account\/programs/.test(location.pathname);
+    if (!on) { onPage = false; return; }
+    if (!onPage) { onPage = true; seen0 = 0; }
     var links = [].slice.call(document.querySelectorAll('a[href*="/participant-page/"]'));
     if (!links.length) return;
-    var training = links.some(function (a) { var m = /participant-page\/(6a5b458b|c34e27f0|7b1cb202)/.exec(a.href); return m; });
-    if (!training) return; /* רק למי שבהכשרה */
+    if (!seen0) seen0 = Date.now();
+    var training = links.some(function (a) { return /participant-page\/(6a5b458b|c34e27f0|7b1cb202)/.test(a.href); });
     links.forEach(function (a) {
       var card = a, p = a.parentElement;
       while (p && p !== document.body && p.querySelectorAll('a[href*="/participant-page/"]').length < Math.min(2, links.length)) { card = p; p = p.parentElement; }
-      if (!p || p === document.body) return;
+      if (!p || p === document.body || !training) return; /* רק למי שבהכשרה */
       var m = /participant-page\/([0-9a-f]{8})/.exec(a.href), n = m && R[m[1]];
       var cs = getComputedStyle(p);
       if (!/flex|grid/.test(cs.display)) { p.style.display = 'flex'; p.style.flexDirection = 'column'; }
@@ -23,6 +28,13 @@
         a.insertBefore(b, a.firstChild);
       }
     });
+    /* הרשימה מוסתרת (ה-style מה-loader) עד שהקורסים סודרו; למי שאין לה הכשרה מגלים אחרי רגע קצר */
+    if (training || Date.now() - seen0 > 500) release();
   }
-  setInterval(run, 800);
+  function safe() { try { run(); } catch (e) {} }
+  var mo = new MutationObserver(safe);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  safe();
+  setInterval(safe, 800);
+  setTimeout(release, 2500);
 })();

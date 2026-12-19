@@ -194,13 +194,27 @@
 (function () {
   try {
     if (window.top !== window.self) return;
-    var t = setInterval(function () {
-      if (!/\/account\/programs/.test(location.pathname)) return;
-      clearInterval(t);
+    var loaded = false;
+    function hold() {
+      if (document.getElementById('twk-hold') || !document.head) return;
+      var st = document.createElement('style'); st.id = 'twk-hold';
+      st.textContent = 'ul[data-hook="challenge-list"]{visibility:hidden!important}';
+      document.head.appendChild(st);
+      setTimeout(function () { var h = document.getElementById('twk-hold'); if (h && h.parentNode) h.parentNode.removeChild(h); }, 3000);
+    }
+    var wasOn = false;
+    function go() {
+      var on = /\/account\/programs/.test(location.pathname);
+      if (on && !wasOn) hold();
+      wasOn = on;
+      if (loaded || !on) return;
+      loaded = true;
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/programs-order.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/programs-order.js?v=2';
       s.async = true; document.head.appendChild(s);
-    }, 700);
+    }
+    setInterval(go, 150);
+    go();
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
