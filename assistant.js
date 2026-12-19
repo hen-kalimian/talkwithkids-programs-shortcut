@@ -75,13 +75,18 @@
   }
   function cnt(text, t) { var n = 0, i = -1; text = norm(text); while ((i = text.indexOf(t, i + 1)) >= 0) n++; return n; }
   function rerank(q, res, forceD) {
-    var D = forceD || distinct(q), seen = {};
+    var D = (forceD || distinct(q)).map(norm), seen = {};
     if (!D.length) return res;
     var scored = res.map(function (r, i) {
       var ttl = norm((r.l || '') + ' ' + (r.tp || '')), tx = r.x || '', tHit = 0, xHit = 0;
       D.forEach(function (t) { if (ttl.indexOf(t) >= 0) tHit++; xHit += Math.min(cnt(tx, t), 5); });
       return { r: r, i: i, tHit: tHit, xHit: xHit };
     }).filter(function (x) { return x.r.k === 'price' || x.tHit || x.xHit; });
+    /* 19.12.26: מחמירים. אם יש שיעורים שהנושא שלהם הוא המילה, מוסיפים רק שיעורים שהמילה חוזרת בהם הרבה. הזכרה חד-פעמית בדרך אגב לא מספיקה */
+    var anyT = scored.some(function (x) { return x.tHit; });
+    var minX = anyT ? (forceD ? 99 : 4) : 2;
+    var strict = scored.filter(function (x) { return x.r.k === 'price' || x.tHit || x.xHit >= minX; });
+    scored = strict.length ? strict : scored.slice(0, 3);
     scored.sort(function (a, b) { return (b.tHit - a.tHit) || (b.r.k === 'lesson') - (a.r.k === 'lesson') || (b.xHit - a.xHit) || (a.i - b.i); });
     return scored.map(function (x) { return x.r; }).filter(function (r) { if (r.k !== 'lesson') return true; var k = r.u + '|' + (r.tp || ''); if (seen[k]) return false; seen[k] = 1; return true; });
   }
@@ -97,14 +102,21 @@
     var fin = 'ךםןףץ'.indexOf(L) >= 0;
     return { k: 'lesson', l: 'שיעור 1 - סיפורי תומכי הזיכרון לאותיות', tp: fin ? 'האותיות הסופיות' : 'האותיות ' + g[1] + ' (האות ' + L + ')', u: 'https://www.talkwithkids.co.il/participant-page/6a5b458b-c8db-4bbf-bd80-6d88798b5d10/step/a1ef9d9d-2b4d-4acf-a137-4cbb18f22969' };
   }
+  /* 19.12.26: שאלה על סימן ניקוד ("איך מלמדים חולם"). השם לבדו לא מביא את השיעור שלו מהשירות, אז מוסיפים לחיפוש את שם השיעור ומציגים רק שיעורים שהסימן הוא נושא שלהם */
+  var SIGNS = [
+    [/חיריק/, ['חיריק'], 'חיריק: ביפ'], [/חולם/, ['חולם'], 'חולם: סיפור האור'],
+    [/שווא|שוא/, ['שווא', 'שוא'], 'שווא: הרמזור'], [/שורוק|קובוץ/, ['שורוק', 'קובוץ'], 'שורוק: התות באמצע'],
+    [/צירה|סגול/, ['צירה', 'סגול'], 'צירה וסגול: עיניים ועיניים ואף'], [/קמץ|פתח/, ['קמץ', 'פתח'], 'קמץ ופתח: המקל של הרופא']
+  ];
+  function signOf(q) { var qq = q.replace(/[\u0591-\u05C7]/g, ''); for (var i = 0; i < SIGNS.length; i++) if (SIGNS[i][0].test(qq)) return SIGNS[i]; return null; }
   var PAGE = 4;
   function ask(box, q) {
     var my = ++reqN;
     box.textContent = ''; box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...'));
-    var LL = letterOf(q), aq = LL ? q + ' הקניית אותיות בעזרת תומכי זיכרון' : q;
+    var LL = letterOf(q), SG = LL ? null : signOf(q), aq = LL ? q + ' הקניית אותיות בעזרת תומכי זיכרון' : (SG ? q + ' ' + SG[2] : q);
     fetch(API + '?n=8&q=' + encodeURIComponent(aq) + '&who=' + encodeURIComponent(who()) + '&course=' + encodeURIComponent(course())).then(function (r) { return r.json(); }).then(function (j) {
       if (my !== reqN) return;
-      var res = rerank(q, (j && j.ok && j.results) || [], LL ? ['אותיות', 'תומכי'] : null);
+      var res = rerank(q, (j && j.ok && j.results) || [], LL ? ['אותיות', 'תומכי'] : (SG ? SG[1] : null));
       if (LL) { var le = letterEntry(LL); if (le) res.unshift(le); }
       box.textContent = '';
       if (!res.length) { oldRender(box, q); return; }
