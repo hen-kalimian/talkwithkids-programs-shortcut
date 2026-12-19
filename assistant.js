@@ -37,6 +37,9 @@
   var API = 'https://script.google.com/macros/s/AKfycbyvMzHmPuuCC9JVa40mXYSh07Q0oeLOPERYimC0fxgvX8ocdMUW5J7V2nxqgqhE4j340w/exec';
   var INTRO = { lesson: 'התשובה שלי לקוחה מתוך השיעורים של חן:', wa: 'התשובה שלי לקוחה מתוך התשובות של חן בקבוצת ההכשרה:', price: 'התשובה שלי לקוחה מתוך ההנחיות של חן:' };
   var reqN = 0;
+  /* למייל השבועי לחן (19.12.26): שם המשתתפת מכפתור החשבון באתר, ושם הקורס */
+  function who() { var e = [].slice.call(document.querySelectorAll('[aria-label]')).map(function (x) { return x.getAttribute('aria-label') || ''; }).filter(function (t) { return /^החשבון של /.test(t); })[0]; return e ? e.replace(/^החשבון של /, '').trim() : 'משתתפת לא מזוהה'; }
+  function course() { return /6a5b458b/.test(location.pathname) ? 'הכשרה מקצועית' : /c34e27f0/.test(location.pathname) ? 'הכשרה עסקית' : ''; }
   function quote(box, r) {
     var c = el('div', 'twa-ans');
     c.appendChild(el('p', 'twa-intro', INTRO[r.k] || INTRO.lesson));
@@ -50,7 +53,7 @@
   function ask(box, q, n, more) {
     var my = ++reqN;
     if (!more) { box.textContent = ''; box.appendChild(el('p', 'twa-hint', 'רגע, אני מחפשת...')); }
-    fetch(API + '?n=' + n + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(API + '?n=' + n + '&q=' + encodeURIComponent(q) + '&who=' + encodeURIComponent(who()) + '&c=' + encodeURIComponent(course()) + (more ? '&more=1' : '')).then(function (r) { return r.json(); }).then(function (j) {
       if (my !== reqN) return;
       var res = (j && j.ok && j.results) || [];
       if (!more) box.textContent = '';
