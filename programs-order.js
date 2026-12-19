@@ -3,7 +3,7 @@
 (function () {
   if (window.__twkOrder) return; window.__twkOrder = 1;
   var R = { '6a5b458b': 1, 'c34e27f0': 2, '7b1cb202': 3, 'b0f07b62': 4 };
-  var seen0 = 0, onPage = false;
+  var seen0 = 0, onPage = false, lastMut = Date.now();
   function release() { var h = document.getElementById('twk-hold'); if (h) h.parentNode.removeChild(h); }
   function run() {
     var on = /\/account\/programs/.test(location.pathname);
@@ -11,7 +11,7 @@
     if (!onPage) { onPage = true; seen0 = 0; }
     var links = [].slice.call(document.querySelectorAll('a[href*="/participant-page/"]'));
     if (!links.length) return;
-    if (!seen0) seen0 = Date.now();
+    if (!seen0) { seen0 = Date.now(); lastMut = seen0; }
     var training = links.some(function (a) { return /participant-page\/(6a5b458b|c34e27f0|7b1cb202)/.test(a.href); });
     links.forEach(function (a) {
       var card = a, p = a.parentElement;
@@ -21,7 +21,7 @@
       var cs = getComputedStyle(p);
       if (!/flex|grid/.test(cs.display)) { p.style.display = 'flex'; p.style.flexDirection = 'column'; }
       var want = String(n ? n - 10 : 0);
-      if (card.style.order !== want) card.style.order = want;
+      if (card.style.getPropertyValue('order') !== want || card.style.getPropertyPriority('order') !== 'important') card.style.setProperty('order', want, 'important');
       if (n && !a.querySelector('.twk-num')) {
         var b = document.createElement('span'); b.className = 'twk-num'; b.textContent = n;
         b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#EF406E;font:800 16px Rubik,Arial,sans-serif;margin-inline-end:8px;box-shadow:0 0 0 2px #FBC5D6;vertical-align:middle';
@@ -29,12 +29,13 @@
       }
     });
     /* הרשימה מוסתרת (ה-style מה-loader) עד שהקורסים סודרו; למי שאין לה הכשרה מגלים אחרי רגע קצר */
-    if (training || Date.now() - seen0 > 500) release();
+    if (Date.now() - lastMut > 900) release();
   }
   function safe() { try { run(); } catch (e) {} }
-  var mo = new MutationObserver(safe);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
+  /* ויקס מחילה בעצמה סדר (style order) אחרי הטעינה ודורסת את שלנו, לכן מתקנים מיד בכל שינוי סגנון ברשימה, לפני שהעין רואה */
+  var mo = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('ul[data-hook="challenge-list"]') && !(t.classList && t.classList.contains('twk-num'))) { lastMut = Date.now(); break; } } safe(); });
+  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   safe();
-  setInterval(safe, 800);
-  setTimeout(release, 2500);
+  setInterval(safe, 200);
+  setTimeout(release, 2800);
 })();

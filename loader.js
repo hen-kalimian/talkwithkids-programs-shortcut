@@ -210,7 +210,7 @@
       if (loaded || !on) return;
       loaded = true;
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/programs-order.js?v=2';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/programs-order.js?v=3';
       s.async = true; document.head.appendChild(s);
     }
     setInterval(go, 150);
