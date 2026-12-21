@@ -15,6 +15,7 @@
     }
   }
   setInterval(hello, 1500); hello(); window.__twkFsHello = hello;
+  document.addEventListener('fullscreenchange', hello); document.addEventListener('webkitfullscreenchange', hello); /* מיד כשהתוכנית נכנסת או יוצאת ממסך מלא, בלי להמתין לסבב הבא */
   function css() {
     if (document.getElementById('twk-fsov-css')) return;
     var s = document.createElement('style'); s.id = 'twk-fsov-css';
