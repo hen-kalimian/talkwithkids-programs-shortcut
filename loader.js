@@ -220,7 +220,7 @@
   try {
     if (window.top !== window.self) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/fs-overlay.js?v=1';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/fs-overlay.js?v=2';
     s.async = true; (document.head || document.documentElement).appendChild(s);
     /* משחקים רחוקים ישנים ומתעוררים כשמתקרבים אליהם (18.12.26). הקוד ב-lazy-games.js. */
     var z = document.createElement('script');
@@ -254,5 +254,15 @@
       s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=24';
       s.async = true; document.head.appendChild(s);
     }, 900);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* כפתור מסך מלא לכל התוכנית (21.12.26). הקוד ב-program-fs.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/program-fs.js?v=1';
+    s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();

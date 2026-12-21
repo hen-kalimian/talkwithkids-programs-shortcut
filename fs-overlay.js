@@ -9,11 +9,12 @@
     var fr = document.querySelectorAll('iframe');
     for (var i = 0; i < fr.length; i++) {
       var w = fr[i].contentWindow; if (!w) continue;
-      try { w.postMessage({ wgTopFs: 1 }, '*') } catch (e) {}
-      try { for (var k = 0; k < w.frames.length; k++) w.frames[k].postMessage({ wgTopFs: 1 }, '*') } catch (e) {}
+      var fm = { wgTopFs: 1, force: !!(document.fullscreenElement || document.webkitFullscreenElement) }; /* כשהתוכנית כולה במסך מלא, גם במחשב המשחק נפתח בשכבה ולא יוצא ממנה (21.12.26) */
+      try { w.postMessage(fm, '*') } catch (e) {}
+      try { for (var k = 0; k < w.frames.length; k++) w.frames[k].postMessage(fm, '*') } catch (e) {}
     }
   }
-  setInterval(hello, 1500); hello();
+  setInterval(hello, 1500); hello(); window.__twkFsHello = hello;
   function css() {
     if (document.getElementById('twk-fsov-css')) return;
     var s = document.createElement('style'); s.id = 'twk-fsov-css';
