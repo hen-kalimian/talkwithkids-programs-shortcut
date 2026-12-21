@@ -215,6 +215,27 @@
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
+/* סדר תוכניות הילדים בדף התוכניות שלי (חן, 21.12.26): 1 מספרים בקלות, 2 הכנה לכיתה א' (כל השיעורים פתוחים, ואם אין אותה: הכנה - אותיות, מודעות פונולוגית והעשרת שפה), 3 קוראים בקלות (תכנית מואצת לילדי בי"ס, ואם אין אותה: קוראים בקלות 5-8). כלל עיצוב קבוע, באותה שיטה כמו סדר ההכשרה, והוא אחרי ההכשרה אם יש. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    if (document.getElementById('twk-kids-order-css')) return;
+    var st = document.createElement('style'); st.id = 'twk-kids-order-css';
+    st.textContent = 'html.twk-kids ul[data-hook="challenge-list"] > li{order:0!important}\nhtml.twk-kids ul[data-hook="challenge-list"] > li:has(a[href*="/participant-page/251a0f21"]){order:-5!important}\nhtml.twk-kids ul[data-hook="challenge-list"] > li:has(a[href*="/participant-page/09f9f6fb"]){order:-4!important}\nhtml.twk-kids ul[data-hook="challenge-list"] > li:has(a[href*="/participant-page/5f4cea94"]){order:-3!important}\nhtml.twk-kids ul[data-hook="challenge-list"] > li:has(a[href*="/participant-page/81f47bac"]){order:-2!important}\nhtml.twk-kids ul[data-hook="challenge-list"] > li:has(a[href*="/participant-page/24c1bd44"]){order:-1!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var Q = 'a[href*="/participant-page/251a0f21"],a[href*="/participant-page/09f9f6fb"],a[href*="/participant-page/5f4cea94"],a[href*="/participant-page/81f47bac"],a[href*="/participant-page/24c1bd44"]';
+    function flag() {
+      if (!/\/account\/programs/.test(location.pathname)) return false;
+      if (document.querySelector(Q)) { document.documentElement.classList.add('twk-kids'); return true; }
+      return false;
+    }
+    if (!flag()) {
+      var mo = new MutationObserver(function () { if (flag()) mo.disconnect(); });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
 /* מסך מלא של המשחקים בתוך אותו עמוד, בלי לשונית חדשה (18.12.26). הקוד ב-fs-overlay.js. בכל דפי האתר. */
 (function () {
   try {
