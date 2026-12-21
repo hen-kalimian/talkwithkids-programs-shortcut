@@ -36,6 +36,7 @@
      השירות הפרטי (גוגל, הידע בדרייב של חן): תמלולי ההכשרה המקצועית והעסקית, התשובות של חן בקבוצת ההכשרה והנחיות התמחור שלה. */
   var API = 'https://script.google.com/macros/s/AKfycbyvMzHmPuuCC9JVa40mXYSh07Q0oeLOPERYimC0fxgvX8ocdMUW5J7V2nxqgqhE4j340w/exec';
   var INTRO = { lesson: 'התשובה שלי לקוחה מתוך השיעורים של חן:', wa: 'התשובה שלי לקוחה מתוך התשובות של חן בקבוצת ההכשרה:', price: 'התשובה שלי לקוחה מתוך ההנחיות של חן:' };
+  var FAQ_INTRO = { wa: 'התשובה שלי מבוססת על התשובות של חן בקבוצת ההכשרה:', lesson: 'התשובה שלי מבוססת על השיעורים של חן:', guide: 'התשובה שלי מבוססת על ההנחיות של חן:' };
   var reqN = 0;
   /* למייל השבועי לחן (19.12.26): שם המשתתפת מכפתור החשבון באתר, ושם הקורס */
   function who() { var e = [].slice.call(document.querySelectorAll('[aria-label]')).map(function (x) { return x.getAttribute('aria-label') || ''; }).filter(function (t) { return /^החשבון של /.test(t); })[0]; return e ? e.replace(/^החשבון של /, '').trim() : 'משתתפת לא מזוהה'; }
@@ -60,6 +61,10 @@
       c.appendChild(el('b', 'twa-ttl', (r.l || '') + (r.tp ? ' - ' + r.tp : '')));
       var a = el('a', 'twa-go', 'לצפייה בשיעור לחצי כאן'); a.href = r.u.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); c.appendChild(a);
       if (r.x) toggle(c, 'לתמלול התשובה מתוך הסרטון לחצי כאן', clip(r.x, 330));
+    } else if (r.k === 'faq') {   /* 21.12.26: מאגר תשובות נפוצות, תשובה מנוסחת וקצרה שמבוססת רק על דברי חן */
+      c.appendChild(el('p', 'twa-intro', FAQ_INTRO[r.src] || FAQ_INTRO.guide));
+      c.appendChild(el('blockquote', 'twa-q', r.x));
+      if (r.u) { var fa = el('a', 'twa-go', 'לצפייה בשיעור לחצי כאן'); fa.href = r.u.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); c.appendChild(fa); }
     } else if (r.k === 'wa') {
       toggle(c, 'לצפייה בתשובה של חן מקבוצת הוואטסאפ - לחצי כאן', clip(r.x, 380));
     } else {
@@ -81,13 +86,13 @@
       var ttl = norm((r.l || '') + ' ' + (r.tp || '')), tx = r.x || '', tHit = 0, xHit = 0;
       D.forEach(function (t) { if (ttl.indexOf(t) >= 0) tHit++; xHit += Math.min(cnt(tx, t), 5); });
       return { r: r, i: i, tHit: tHit, xHit: xHit };
-    }).filter(function (x) { return x.r.k === 'price' || x.tHit || x.xHit; });
+    }).filter(function (x) { return x.r.k === 'price' || x.r.k === 'faq' || x.tHit || x.xHit; });
     /* 19.12.26: מחמירים. אם יש שיעורים שהנושא שלהם הוא המילה, מוסיפים רק שיעורים שהמילה חוזרת בהם הרבה. הזכרה חד-פעמית בדרך אגב לא מספיקה */
     var anyT = scored.some(function (x) { return x.tHit; });
     var minX = anyT ? (forceD ? 99 : 4) : 2;
-    var strict = scored.filter(function (x) { return x.r.k === 'price' || x.tHit || x.xHit >= minX; });
+    var strict = scored.filter(function (x) { return x.r.k === 'price' || x.r.k === 'faq' || x.tHit || x.xHit >= minX; });
     scored = strict.length ? strict : scored.slice(0, 3);
-    scored.sort(function (a, b) { return (b.tHit - a.tHit) || (b.r.k === 'lesson') - (a.r.k === 'lesson') || (b.xHit - a.xHit) || (a.i - b.i); });
+    scored.sort(function (a, b) { return ((b.r.k === 'faq') - (a.r.k === 'faq')) || (b.tHit - a.tHit) || (b.r.k === 'lesson') - (a.r.k === 'lesson') || (b.xHit - a.xHit) || (a.i - b.i); });
     return scored.map(function (x) { return x.r; }).filter(function (r) { if (r.k !== 'lesson') return true; var k = r.u + '|' + (r.tp || ''); if (seen[k]) return false; seen[k] = 1; return true; });
   }
   /* 19.12.26: שאלה על אות בודדת ("איך מלמדים את האות ד"). המילה ד קצרה מדי לחיפוש ולכן הגיעו תשובות על "כיתה ד".
@@ -120,7 +125,7 @@
       if (LL) { var le = letterEntry(LL); if (le) res.unshift(le); }
       box.textContent = '';
       if (!res.length) { oldRender(box, q); return; }
-      box.appendChild(el('p', 'twa-intro twa-head', res.some(function (r) { return r.k === 'lesson'; }) ? 'התשובה נמצאת בשיעורים הבאים:' : 'התשובה נמצאת כאן:'));
+      box.appendChild(el('p', 'twa-intro twa-head', (res[0].k !== 'faq' && res.some(function (r) { return r.k === 'lesson'; })) ? 'התשובה נמצאת בשיעורים הבאים:' : 'התשובה נמצאת כאן:'));
       var shown = 0;
       function more() {
         var mb = box.querySelector('.twa-more'); if (mb) mb.remove();
