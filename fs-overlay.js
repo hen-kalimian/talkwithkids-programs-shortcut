@@ -44,10 +44,24 @@
     ov.remove(); ov = null; document.documentElement.style.overflow = '';
     if (fromButton && pushed && history.state && history.state.twkFsOv) { pushed = false; history.back() } else pushed = false;
   }
+  /* סגירת הטיימר החזותי (22.12.26): חוזרים לעמוד שממנו הגיעו (אינסטגרם, קורס ההכשרה ועוד), ואם אין לאן, לדף הבית. */
+  function timerClose() {
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen() } catch (x) {}
+    var hadOv = !!ov, steps = 1;
+    if (ov) { ov.remove(); ov = null; document.documentElement.style.overflow = ''; if (pushed) { steps = 2; pushed = false } }
+    var back = function () {
+      if (history.length > steps) { history.go(-steps); return }
+      if (document.referrer) { location.href = document.referrer; return }
+      try { window.close() } catch (x) {}
+      setTimeout(function () { location.href = '/' }, 250);
+    };
+    back();
+  }
   addEventListener('popstate', function () { if (ov) { pushed = false; close(false) } });
   addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
     if (d.wgFsReq && typeof d.url === 'string' && /^https:\/\/hen-kalimian\.github\.io\//.test(d.url)) open(d.url, e.source);
     else if (d.wgFsExit && ov) close(true);
+    else if (d.twkTimerClose && /^https:\/\/hen-kalimian\.github\.io$/.test(e.origin)) timerClose();
   });
 })();
