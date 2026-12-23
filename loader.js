@@ -258,7 +258,7 @@
       if (!/\/(participant-page|challenge-page)\/b0f07b62/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/niqqud-groups.js?v=2';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/niqqud-groups.js?v=3';
       s.async = true; document.head.appendChild(s);
     }, 800);
   } catch (e) { /* לא שוברים את האתר */ }
