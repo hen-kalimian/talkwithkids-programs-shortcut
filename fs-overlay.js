@@ -9,7 +9,7 @@
     var fr = document.querySelectorAll('iframe');
     for (var i = 0; i < fr.length; i++) {
       var w = fr[i].contentWindow; if (!w) continue;
-      var fm = { wgTopFs: 1, force: !!(document.fullscreenElement || document.webkitFullscreenElement) }; /* כשהתוכנית כולה במסך מלא, גם במחשב המשחק נפתח בשכבה ולא יוצא ממנה (21.12.26) */
+      var fm = { wgTopFs: 1, force: (function () { var fe = document.fullscreenElement || document.webkitFullscreenElement; return !!fe && fe === document.documentElement })() }; /* רק כשהעמוד כולו במסך מלא; משחק שנכנס בעצמו למסך מלא לא נחשב (23.12.26: אחרת כפתור היציאה פתח שכבה נסתרת ולא יצא) */ /* כשהתוכנית כולה במסך מלא, גם במחשב המשחק נפתח בשכבה ולא יוצא ממנה (21.12.26) */
       try { w.postMessage(fm, '*') } catch (e) {}
       try { for (var k = 0; k < w.frames.length; k++) w.frames[k].postMessage(fm, '*') } catch (e) {}
     }
