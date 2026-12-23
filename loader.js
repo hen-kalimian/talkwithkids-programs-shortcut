@@ -287,3 +287,13 @@
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* גובה אוטומטי להטמעת דף ההתנסות ב-/letters1 (חן, 24.12.26). הקוד ב-hub-height.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-height.js?v=1';
+    s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
