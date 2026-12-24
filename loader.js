@@ -184,7 +184,7 @@
       if (!/^\/(kids|book|course|teach)\/?$/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/landing-extras.js?v=4';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/landing-extras.js?v=5';
       s.async = true; document.head.appendChild(s);
     }, 500);
   } catch (e) { /* לא שוברים את האתר */ }

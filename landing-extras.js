@@ -49,7 +49,7 @@
       var end = new Date(today + days * 86400000);
       var lbl = end.getUTCDate() + '.' + (end.getUTCMonth() + 1);
       var m = PROMO && /^(\d{1,2})\.(\d{1,2})\.(\d{2})$/.exec(PROMO.endDate || '');
-      if (m) {
+      if (m && !(PROMO.from && new Date(today).toISOString().slice(0, 10) < PROMO.from)) { /* הסוכן כותב את השבוע הבא בשבת 23:50, והוא נכנס בחצות יחד עם שם המבצע */
         var fd = Date.UTC(2000 + +m[3], +m[2] - 1, +m[1]), fs = Math.round((fd - today) / 86400000) * 86400 + 24 * 3600 - sod;
         if (fs > 0 && fs <= 8 * 86400) { secs = fs; lbl = +m[1] + '.' + +m[2]; }
       }
