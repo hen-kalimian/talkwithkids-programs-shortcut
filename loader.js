@@ -297,3 +297,13 @@
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* נגישות: ניגודיות צבעים, תיאורי תמונות ושמות שדות (חן אישרה, 24.12.26). הקוד ב-a11y.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/a11y.js?v=1';
+    s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
