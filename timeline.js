@@ -89,6 +89,15 @@
         var d = build(entry, fig); d.__fig = fig; d.setAttribute('data-step', id);
         fig.parentNode.insertBefore(d, fig.nextSibling);
       });
+      /* 24.12.26: הגיעה מקישור של חנה (assistant.js): קופצים לסרטון ולדקה של התשובה */
+      try {
+        var S = JSON.parse(sessionStorage.getItem('twkSeek') || 'null');
+        if (S && Date.now() - S.n > 180000) { sessionStorage.removeItem('twkSeek'); S = null; }
+        if (S && S.u.slice(0, 8) === id) {
+          var T = secs(S.at), E = data[id].filter(function (e) { return e.rows.some(function (r) { return r[1] === S.tp; }); })[0] || (data[id].length === 1 ? data[id][0] : null);
+          if (!E) sessionStorage.removeItem('twkSeek'); else if (figs[E.i]) { sessionStorage.removeItem('twkSeek'); setTimeout(function () { seek(document.querySelectorAll('[data-hook="figure-VIDEO"]')[E.i] || figs[E.i], T); }, 900); }
+        }
+      } catch (e) {}
     }
     setInterval(tick, 700);
   } catch (e) { /* לא שוברים את האתר */ }
