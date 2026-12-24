@@ -7,7 +7,7 @@
     try {
       var d = e.data; if (!d || typeof d !== 'object' || typeof d.wgHubH !== 'number') return;
       if (!/^https:\/\/hen-kalimian\.github\.io$/.test(e.origin)) return;
-      var h = Math.max(300, Math.min(20000, Math.ceil(d.wgHubH)));
+      var h = Math.max(300, Math.min(45000, Math.ceil(d.wgHubH)));
       var fr = null, all = document.getElementsByTagName('iframe');
       for (var i = 0; i < all.length; i++) { if (all[i].contentWindow === e.source) { fr = all[i]; break } }
       if (!fr) return;
