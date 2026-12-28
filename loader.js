@@ -307,3 +307,17 @@
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* מד הרגשות בדף "מיומנויות חברתיות" (חן, 28.12.26). הקוד ב-socialskills.js. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var t = setInterval(function () {
+      if (!/^\/socialskills\/?$/.test(location.pathname)) return;
+      clearInterval(t);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/socialskills.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    }, 600);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
