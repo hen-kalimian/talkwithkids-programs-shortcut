@@ -316,7 +316,7 @@
       if (!/^\/socialskills\/?$/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/socialskills.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/socialskills.js?v=2';
       s.async = true; document.head.appendChild(s);
     }, 600);
   } catch (e) { /* לא שוברים את האתר */ }
