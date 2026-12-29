@@ -7,7 +7,7 @@
   /* 24.12.26 (חן: "זה מבלבל ומסורבל ובעיקר לא עונה לשאלה"): בלי קטעי תמלול ובלי רשימת שיעורים. תשובה אחת מנוסחת, מתחתיה קישור לדקה בשיעור, ושאלות קרובות ללחיצה.
      השירות הפרטי בגוגל (assistant-agent/gas_code.js, reply4) בוחר את התשובה מתוך מאגר שמבוסס רק על דברי חן. */
   var API = 'https://script.google.com/macros/s/AKfycbyvMzHmPuuCC9JVa40mXYSh07Q0oeLOPERYimC0fxgvX8ocdMUW5J7V2nxqgqhE4j340w/exec';
-  var reqN = 0, HELLO = 'אפשר לכתוב לי שאלה על כל נושא מההכשרה, ואני אענה לפי מה שחן לימדה.';
+  var reqN = 0, HELLO = 'אפשר לשאול אותי שאלה על כל נושא מההכשרה, או לכתוב מה את מחפשת: שיעור, חוברת, משחק, קובץ או הקישור לזום.';
   /* למייל השבועי לחן (19.12.26): שם המשתתפת מכפתור החשבון באתר, ושם הקורס */
   function who() { var e = [].slice.call(document.querySelectorAll('[aria-label]')).map(function (x) { return x.getAttribute('aria-label') || ''; }).filter(function (t) { return /^החשבון של /.test(t); })[0]; return e ? e.replace(/^החשבון של /, '').trim() : 'משתתפת לא מזוהה'; }
   function course() { return /6a5b458b/.test(location.pathname) ? 'הכשרה מקצועית' : /c34e27f0/.test(location.pathname) ? 'הכשרה עסקית' : ''; }
@@ -32,9 +32,60 @@
     box.appendChild(el('p', 'twa-sub', 'על הנושא הזה חן מדברת כאן:'));
     list.forEach(function (o) { var c = el('div', 'twa-ans'); c.appendChild(el('b', 'twa-ttl', o.tp || o.l)); c.appendChild(lessonLink(o, (o.tp ? o.l.replace(/ - הקלטת השיעור$/, '') + ', ' : '') + 'דקה ' + o.at)); box.appendChild(c); });
   }
-  function show(box, q, j) {
+  /* 29.12.26 (חן: "אני רוצה שחנה תמצא הכל כמו הסרגל"): חיפוש שיעורים, קבצים ונושאים מאותו מאגר של דף קיצורי ההכשרה (lessons.json, מתעדכן לבד כל יום) */
+  var FL = null, FP = null;
+  var F_STOP = {}, F_SOFT = {};
+  'איפה היכן נמצא נמצאת נמצאים נמצאות יש לי את של על אני אנחנו רוצה רוצים צריכה צריך מחפשת מחפש מחפשות למצוא מוצאת מוצאים אפשר איך מה מהו מהי מתי כמה למה האם זה זאת זו הזה הזאת עם או גם כל לא כן היי שלום תודה בבקשה חן חנה אותי אותו אותה לך שלך שלי הוא היא הם יהיה הבא הבאה הקרוב הקרובה באיזה איזה איזו באיזו לאן כדאי צריכים מלמדים ללמד מלמדת עושים לעשות עושה להסביר מסבירים להוריד מורידים להדפיס מדפיסים לפתוח להיכנס לראות לצפות מופיע מופיעה מופיעים בתוכנית תוכנית בהכשרה ההכשרה הכשרה כאן פה יודעת מישהי אצלך שלכן שוב לקבל קבלת אשמח נוכל אוכל יכולה יישלח כאשר רואים הם הן ילד ילדים לילדים לילד הילדים הילד'.split(' ').forEach(function (w) { F_STOP[fNorm(w)] = 1; });
+  'קישור הקישור לינק קובץ הקובץ קבצים הקבצים דף הדף דפי דפים חוברת החוברת חוברות החוברות להדפסה להורדה שיעור השיעור שיעורים בשיעור משחק המשחק משחקים המשחקים הקלטה ההקלטה הקלטת סרטון הסרטון סרטונים הדרכה ההדרכה נושא חומר חומרים'.split(' ').forEach(function (w) { F_SOFT[fNorm(w)] = 1; });
+  function fNorm(t) { return String(t || '').replace(/[֑-ׇ]/g, '').replace(/[׳״"'`]/g, '').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ץ/g, 'צ').replace(/ף/g, 'פ').replace(/ך/g, 'כ').toLowerCase().trim(); }
+  function fStem(w) { if (w.length > 4 && /(ימ|ות)$/.test(w)) w = w.slice(0, -2); else if (w.length > 3 && /[הי]$/.test(w)) w = w.slice(0, -1); var r = [w]; for (var k = 0; k < 2 && w.length > 3 && /^[בלהוכמש]/.test(w); k++) { w = w.slice(1); r.push(w); } return r; }
+  function fSplit(t) { return fNorm(t).split(/[\s\-–־,.:;!?()\/]+/).filter(Boolean); }
+  function fPrep(items) { return items.map(function (i) { var a = i.title + ' ' + (i.section || '') + ' ' + (i.program || '') + ' ' + (i.kw || ''); i._w = []; fSplit(a).forEach(function (x) { i._w = i._w.concat(fStem(x)); }); i._tw = []; fSplit(i.title).forEach(function (x) { i._tw = i._tw.concat(fStem(x)); }); return i; }); }
+  /* find: היא מחפשת דבר ("איפה חוברת המספרים") ולא שואלת שאלה מקצועית */
+  /* דברים שהמשתתפות מחפשות הרבה בקבוצה ולא נמצאים בסרגל */
+  var F_EXTRA = [
+    { type: 'step', title: 'הקישור לזום ותאריכי המפגשים', section: '', program: 'דף הקיצורים של ההכשרה', url: 'https://hen-kalimian.github.io/talkwithkids-training-links/', kw: 'זום zoom קישור לינק לייב מפגש ליווי הקרוב תאריכים רשימת תאריכי המפגשים מועדים יומן שעה' },
+    { type: 'step', title: 'מסמך השאלות למפגש', section: '', program: 'דף הקיצורים של ההכשרה', url: 'https://hen-kalimian.github.io/talkwithkids-training-links/', kw: 'שאלות למפגש לכתוב שאלה מסמך השאלות ללייב' }
+  ];
+  function fLoad(items) { return fPrep(items.concat(F_EXTRA).map(function (i) { if (i.section === 'מפגשי שאלות-תשובות' && i.type !== 'moment') i.kw = (i.kw || '') + ' זום הזומים מוקלט הוקלט הקלטה הקלטות פספסתי לייב'; if (i.section === 'קבצים עסקיים') i.kw = (i.kw || '') + ' הסכם חוזה להורים שההורים חותמים קובץ שיחת מכירה'; return i; })); }
+  function fIsFind(q) { var w = fSplit(q); return /איפה|היכנ|זומ|zoom|מחפש|למצוא|קישור|לינק|להורד|להוריד|להדפ|קובצ|קבצימ|חוברת|חוברות/.test(fNorm(q)) || (w.length <= 3 && !/^(איכ|למה|מתי|כמה|האמ|מה)$/.test(w[0] || '')); }
+  function fSearch(L, q) {
+    var all = fSplit(q).filter(function (w) { return (w.length > 1 || /\d/.test(w)) && !F_STOP[w]; }), hard = all.filter(function (w) { return !F_SOFT[w]; }), need = hard.length ? hard : all;
+    if (!need.length) return [];
+    function hit(i, w) { var b = 0; fStem(w).forEach(function (f, k) { if (f.length < 2 && !/\d/.test(f)) return; var m = function (x) { return x === f || (f.length > 2 && x.indexOf(f) === 0); }; if (i._tw.some(m)) b = Math.max(b, k ? 4 : 5); else if (i._w.some(m)) b = Math.max(b, k ? 2 : 3); }); return b; }
+    var out = [], min = need.length;
+    function pass() { L.forEach(function (i) {
+      var s = 0, n = 0, t = 0; need.forEach(function (w) { var b = hit(i, w); if (b) n++; if (b > 3) t++; s += b; }); if (n < min || (min < need.length && !t)) return;
+      all.forEach(function (w) { if (need.indexOf(w) < 0) s += hit(i, w) * .6; });
+      if (i.program === 'בונוסים') s += 1; if (/shortcut|training-links/.test(i.url)) s += 3; if (i.type === 'section') s += .5; if (i.type === 'moment') s -= 1; out.push([s, i]);
+    }); }
+    pass(); if (!out.length && need.length > 2 && fIsFind(q)) { min = Math.max(2, Math.ceil(need.length * .6)); pass(); }   /* משפט ארוך: מספיק רוב המילים */
+    out.sort(function (a, b) { return b[0] - a[0]; });
+    var seen = {}; return out.filter(function (o) { var i = o[1], k = i.type === 'moment' ? 'm' + i.url + i.title : i.url; if (seen[k]) return false; seen[k] = 1; return true; }).map(function (o) { return o[1]; });
+  }
+  function fGet() {
+    if (!FP) FP = fetch('https://hen-kalimian.github.io/talkwithkids-training-links/lessons.json?d=' + new Date().toISOString().slice(0, 13)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return (FL = fLoad(j.items || [])); }).catch(function () { FP = null; return []; });
+    return Promise.race([FP, new Promise(function (r) { setTimeout(function () { r(FL || []); }, 6000); })]);
+  }
+  function finds(box, title, list, n) {
+    if (!list.length) return;
+    var w = el('div', 'twa-finds'); w.appendChild(el('p', 'twa-sub', title));
+    function put(i) {
+      var a = el('a', 'twa-res'), out = /github\.io/.test(i.url); a.href = out ? i.url : i.url.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); if (out) { a.target = '_blank'; a.rel = 'noopener'; }
+      a.appendChild(el('b', '', i.title)); a.appendChild(el('small', '', i.where || '')); a.appendChild(el('small', '', i.program + (i.section && i.section !== i.title && i.section !== i.program ? ' › ' + i.section : '')));
+      if (!i.where) a.removeChild(a.childNodes[1]);
+      if (i.type === 'moment' && i.at) a.onclick = function () { try { sessionStorage.setItem('twkSeek', JSON.stringify({ u: i.url.slice(-36), at: i.at, tp: i.title, n: Date.now() })); } catch (e) {} };
+      w.appendChild(a);
+    }
+    list.slice(0, n).forEach(put);
+    if (list.length > n) { var m = el('button', 'twa-more', 'עוד תוצאות'), at = n; m.type = 'button'; m.onclick = function () { list.slice(at, at + 8).forEach(put); at += 8; if (at < list.length) w.appendChild(m); else m.remove(); }; w.appendChild(m); }
+    box.appendChild(w);
+  }
+  function show(box, q, j, L) {
     box.textContent = ''; box.scrollTop = 0;
     box.appendChild(el('p', 'twa-you', q));
+    var F = L && L.length ? fSearch(L, q) : [], look = fIsFind(q);
+    if (look) finds(box, 'מצאתי לך בתוכנית:', F, 5);
     if (j.ans) {
       var c = el('div', 'twa-ans twa-main'), o = j.ans;
       o.a.split('\n').forEach(function (ln) {
@@ -47,9 +98,13 @@
       var n = el('button', 'twa-no', 'זה לא ענה לי על השאלה'); n.type = 'button';
       n.onclick = function () { api({ q: q, fb: 1 }).catch(function () {}); var t = el('p', 'twa-hint', 'תודה, רשמתי. אפשר לנסח את השאלה אחרת, או לשאול את חן בקבוצת ההכשרה.'); n.replaceWith(t); };
       box.appendChild(n);
+      if (!look) finds(box, 'אפשר למצוא על זה גם כאן:', F, 3);
       chips(box, 'אולי יעניין אותך גם:', j.maybe);
     } else if (j.maybe && j.maybe.length) {
-      chips(box, 'לאיזו מהשאלות האלה התכוונת?', j.maybe); lessons(box, j.lessons);
+      if (!look) finds(box, 'מצאתי לך בתוכנית:', F, 5);
+      chips(box, F.length ? 'או שהתכוונת לשאלה כזו?' : 'לאיזו מהשאלות האלה התכוונת?', j.maybe); if (!F.length) lessons(box, j.lessons);
+    } else if (F.length) {
+      if (!look) finds(box, 'מצאתי לך בתוכנית:', F, 5);
     } else {
       box.appendChild(el('p', 'twa-hint', 'עוד אין לי תשובה טובה לשאלה הזו, ורשמתי אותה אצלי. אפשר לנסח אותה אחרת, או לשאול את חן בקבוצת ההכשרה.')); lessons(box, j.lessons);
     }
@@ -57,7 +112,7 @@
   function ask(box, q, id) {
     q = q.replace(/\s+/g, ' ').trim(); if (q.length < 2) return;
     var my = ++reqN; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); box.appendChild(el('p', 'twa-hint', 'רגע, אני בודקת...'));
-    api(id ? { q: q, id: id } : { q: q }).then(function (j) { if (my !== reqN) return; if (!j || !j.ok) throw 0; show(box, q, j); })
+    Promise.all([api(id ? { q: q, id: id } : { q: q }).catch(function () { return null; }), id ? [] : fGet()]).then(function (r) { if (my !== reqN) return; var j = r[0]; if (!j || !j.ok) { if (!r[1].length || !fSearch(r[1], q).length) throw 0; j = { ok: true }; } show(box, q, j, r[1]); })
       .catch(function () { if (my !== reqN) return; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); box.appendChild(el('p', 'twa-hint', 'משהו השתבש בחיבור. אפשר לשאול שוב בעוד רגע.')); });
   }
   function build() {
@@ -90,13 +145,13 @@
     var p = el('div', 'twa-p'), t = el('div', 'twa-t', ''), tt = el('span', 'twa-tt', ''), x0 = 0, x = el('button', 'twa-x', '×');
     tt.innerHTML = '<i class="twa-av"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v3"/><circle cx="16" cy="3" r="1.4" fill="currentColor" stroke="none"/><rect x="5" y="7.5" width="22" height="17" rx="6.5"/><path d="M2.5 14.5v4M29.5 14.5v4"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="20.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><path d="M11 19.6c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5"/><path d="M12 24.5v2.5M20 24.5v2.5"/></svg></i>חנה, העוזרת האישית של חן'; t.appendChild(tt);
     x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); t.appendChild(x);
-    var i = el('textarea', 'twa-i'); i.rows = 1; i.placeholder = 'מה השאלה שלך?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
+    var i = el('textarea', 'twa-i'); i.rows = 1; i.placeholder = 'מה השאלה שלך, או מה לחפש?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
     i.setAttribute('enterkeyhint', 'send');
     var l = el('div', 'twa-l'), go = el('button', 'twa-send', 'לשאול'); go.type = 'button'; l.appendChild(el('p', 'twa-hint', HELLO));
     p.appendChild(t); p.appendChild(i); p.appendChild(go); p.appendChild(l); root.appendChild(p);
     var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'חנה, העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v3"/><circle cx="16" cy="3" r="1.4" fill="currentColor" stroke="none"/><rect x="5" y="7.5" width="22" height="17" rx="6.5"/><path d="M2.5 14.5v4M29.5 14.5v4"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="20.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><path d="M11 19.6c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5"/><path d="M12 24.5v2.5M20 24.5v2.5"/></svg><span>חנה, העוזרת האישית</span>'; root.appendChild(b);
     b.onclick = function () {
-      root.classList.toggle('on');
+      root.classList.toggle('on'); fGet();
     };
     x.onclick = function () { root.classList.remove('on'); };
     var fit = function () { var v = i.value; if (!v) { i.value = i.placeholder; i.style.fontSize = getComputedStyle(i, '::placeholder').fontSize } i.style.height = 'auto'; i.style.height = (i.scrollHeight + 3) + 'px'; if (!v) { i.value = ''; i.style.fontSize = '' } }; setTimeout(fit, 0); b.addEventListener('click', function () { setTimeout(fit, 30) });   /* 19.12.26: השדה גדל לפי הטקסט, שלא ייחתך */
