@@ -1,7 +1,7 @@
-/* כפתור להורדת האפליקציה "המשחקים של חן" בכל שיעור שיש בו משחקים (חן, 29.12.26), עם הסבר לפי המכשיר.
-   הכשרה: קורס המשחקים b0f07b62. הכנה לכיתה א': הקורסים הראשיים 5f4cea94, c5d38dcb, 09f9f6fb.
-   האפליקציה של ההכנה נפתחת לכל גרסאות המנוי "הכנה לכיתה א' + בונוסים" ו"כל השיעורים פתוחים" (gate-return.html). מספרים בקלות, קוראים בקלות ואותיות בקלות
-   נמכרו גם בנפרד, ולכן שם הכפתור מוצג רק למי שיש לה גם קורס ראשי (נזכר כשרואים אותו ברשימת הקורסים או נכנסים אליו). */
+/* כפתור לאפליקציה "המשחקים של חן" (חן, 29.12.26), עם הסבר לפי המכשיר.
+   עודכן באותו יום ("בחלק הראשון ובתוך כל שלב, שלא יפספסו"): בכל שלב, גם בלי משחק, וגם בדף הפתיחה של התוכנית.
+   הכשרה: b0f07b62. הכנה לכיתה א': 5f4cea94, c5d38dcb, 09f9f6fb, ו-38adc4ff (2024) רק למי שיש לה גם אחת מהן.
+   לא במספרים בקלות, קוראים בקלות ואותיות בקלות: אלה תוכניות נפרדות (חן). מי נכנסת לאפליקציה: gate-return.html. */
 (function () {
   if (window.__twkAppBtn) return; window.__twkAppBtn = 1;
   var WG = 'https://hen-kalimian.github.io/writing-games/kids-games/', KEY = 'twk-app-prep';
@@ -10,7 +10,7 @@
     var m = location.pathname.match(/\/participant-page\/([0-9a-f]{8})/); if (!m) return '';
     if (m[1] === 'b0f07b62') return 'training';
     if (/^(5f4cea94|c5d38dcb|09f9f6fb)$/.test(m[1])) { set(); return 'prep' }
-    return /^(251a0f21|24c1bd44|81f47bac|38adc4ff|7b8929b9)$/.test(m[1]) && get() ? 'prep' : '';
+    return m[1] === '38adc4ff' && get() ? 'prep' : '';
   }
   function css() {
     if (document.getElementById('twk-app-css')) return; var s = document.createElement('style'); s.id = 'twk-app-css';
@@ -43,7 +43,11 @@
   }
   function run() {
     if (/\/account\/programs/.test(location.pathname)) { if (['5f4cea94', 'c5d38dcb', '09f9f6fb'].some(function (x) { return document.querySelector('a[href*="/participant-page/' + x + '"]') })) set(); return }
-    var k = which(), now = document.querySelector('.twk-app'), f = k && document.querySelector('iframe[data-hook="iframe-component"]'), v = f && f.closest('[id^="viewer-"]'), root = v && v.parentElement;
+    var k = which(), now = document.querySelector('.twk-app'), root = null;
+    if (k) { // שלב: ראש התוכן (או ראש השלב, כשאין בו טקסט). דף פתיחה: ראש הסקירה
+      var st = document.querySelector('[data-hook="program-step"]'), v = st && st.querySelector('[id^="viewer-"]');
+      root = v ? v.parentElement : st || document.querySelector('[data-hook="challenge-overview__main"]');
+    }
     if (!root) { if (now) now.remove(); return }
     if (now && now.parentElement === root) return; if (now) now.remove();
     css(); var d = document.createElement('div'); d.className = 'twk-app';
