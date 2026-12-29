@@ -389,3 +389,13 @@ function twkWhen(rx, fn) {
     }, 400);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* תיאור לגוגל לדף מועדון האימהות, שלא היה לו תיאור (חן, 29.12.26: "שפר כל מה שאפשר שיעזור ל-seo"). אם יוגדר תיאור בוויקס, הוא קודם וזה לא נוסף. */
+(function () {
+  try {
+    if (window.top !== window.self || !/^\/mom\/?$/.test(location.pathname) || document.querySelector('meta[name="description"]')) return;
+    var m = document.createElement('meta'); m.name = 'description';
+    m.content = 'מועדון האימהות של חן קלימיאן, קלינאית תקשורת ואמא לארבעה: הדרכה שבועית בוואטסאפ, הרצאות וקורסים דיגיטליים ופעילויות להדפסה, לאימהות שרוצות בית רגוע.';
+    document.head.appendChild(m);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
