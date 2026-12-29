@@ -345,3 +345,13 @@
     }, 300);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* חן, 29.12.26: "אפשר להקטין את הרווח?" בדף "התוכניות שלי", בין ההודעה לבין "פעילים / הושלם". ההודעה מעל הרשימה כדי שלא תוסתר. */
+(function () {
+  try {
+    if (window.top !== window.self || document.getElementById('twk-gap-css')) return;
+    var st = document.createElement('style'); st.id = 'twk-gap-css';
+    st.textContent = '.comp-lctdicc8{position:relative!important;z-index:2!important}\n@media (max-width:750px){#TPAMultiSection_lc4gg19f{margin-top:12px!important}}\n@media (min-width:751px){#TPAMultiSection_lc4gg19f{margin-top:-20px!important}}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
