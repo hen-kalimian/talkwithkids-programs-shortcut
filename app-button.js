@@ -31,7 +31,7 @@
     document.head.appendChild(s);
   }
   function guide(cb) {
-    if (window.twkGuide) return cb(); var s = document.createElement('script'); s.src = WG + 'install-guide.js?v=1'; s.onload = cb; document.head.appendChild(s);
+    if (window.twkGuide) return cb(); var s = document.createElement('script'); s.src = WG + 'install-guide.js?v=2'; s.onload = cb; document.head.appendChild(s);
   }
   function open(k, from) {
     var G = window.twkGuide(), old = document.getElementById('twk-appd'); if (old) old.remove();
