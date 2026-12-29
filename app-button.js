@@ -1,7 +1,7 @@
 /* כפתור להורדת האפליקציה "המשחקים של חן" בכל שיעור שיש בו משחקים (חן, 29.12.26), עם הסבר לפי המכשיר.
-   הכשרה: קורס המשחקים b0f07b62. הכנה לכיתה א': 5f4cea94, 251a0f21, 24c1bd44.
-   האפליקציה של ההכנה נפתחת רק עם המנוי "הכנה לכיתה א' + בונוסים", והקורס 5f4cea94 ניתן רק בו. מספרים בקלות וקוראים בקלות ניתנו גם במנויים אחרים,
-   ולכן שם הכפתור מוצג רק למי שיש לה גם את 5f4cea94 (נזכר כשרואים אותו ברשימת הקורסים או נכנסים אליו), כדי שאיש לא יגיע לאפליקציה שלא תיפתח לו. */
+   הכשרה: קורס המשחקים b0f07b62. הכנה לכיתה א': הקורסים הראשיים 5f4cea94, c5d38dcb, 09f9f6fb.
+   האפליקציה של ההכנה נפתחת לכל גרסאות המנוי "הכנה לכיתה א' + בונוסים" ו"כל השיעורים פתוחים" (gate-return.html). מספרים בקלות, קוראים בקלות ואותיות בקלות
+   נמכרו גם בנפרד, ולכן שם הכפתור מוצג רק למי שיש לה גם קורס ראשי (נזכר כשרואים אותו ברשימת הקורסים או נכנסים אליו). */
 (function () {
   if (window.__twkAppBtn) return; window.__twkAppBtn = 1;
   var WG = 'https://hen-kalimian.github.io/writing-games/kids-games/', KEY = 'twk-app-prep';
@@ -9,8 +9,8 @@
   function which() {
     var m = location.pathname.match(/\/participant-page\/([0-9a-f]{8})/); if (!m) return '';
     if (m[1] === 'b0f07b62') return 'training';
-    if (m[1] === '5f4cea94') { set(); return 'prep' }
-    return /^(251a0f21|24c1bd44)$/.test(m[1]) && get() ? 'prep' : '';
+    if (/^(5f4cea94|c5d38dcb|09f9f6fb)$/.test(m[1])) { set(); return 'prep' }
+    return /^(251a0f21|24c1bd44|81f47bac|38adc4ff|7b8929b9)$/.test(m[1]) && get() ? 'prep' : '';
   }
   function css() {
     if (document.getElementById('twk-app-css')) return; var s = document.createElement('style'); s.id = 'twk-app-css';
@@ -42,7 +42,7 @@
     document.body.appendChild(o); o.querySelector('a').focus({ preventScroll: true });
   }
   function run() {
-    if (/\/account\/programs/.test(location.pathname)) { if (document.querySelector('a[href*="/participant-page/5f4cea94"]')) set(); return }
+    if (/\/account\/programs/.test(location.pathname)) { if (['5f4cea94', 'c5d38dcb', '09f9f6fb'].some(function (x) { return document.querySelector('a[href*="/participant-page/' + x + '"]') })) set(); return }
     var k = which(), now = document.querySelector('.twk-app'), f = k && document.querySelector('iframe[data-hook="iframe-component"]'), v = f && f.closest('[id^="viewer-"]'), root = v && v.parentElement;
     if (!root) { if (now) now.remove(); return }
     if (now && now.parentElement === root) return; if (now) now.remove();

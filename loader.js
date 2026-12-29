@@ -327,7 +327,7 @@
   try {
     if (window.top !== window.self) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=2';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=3';
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
