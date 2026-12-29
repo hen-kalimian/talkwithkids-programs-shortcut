@@ -269,10 +269,10 @@
   try {
     if (window.top !== window.self) return;
     var t = setInterval(function () {
-      if (!/\/participant-page\//.test(location.pathname)) return;
+      if (!/\/participant-page\/|\/welcome-1\/?$/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=29';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=30';
       s.async = true; document.head.appendChild(s);
     }, 900);
   } catch (e) { /* לא שוברים את האתר */ }
@@ -357,5 +357,22 @@
     var st = document.createElement('style'); st.id = 'twk-gap-css';
     st.textContent = '.comp-lctdicc8{position:relative!important;z-index:2!important}\n@media (max-width:750px){#TPAMultiSection_lc4gg19f{margin-top:12px!important}}\n@media (min-width:751px){#TPAMultiSection_lc4gg19f{margin-top:-20px!important}}';
     (document.head || document.documentElement).appendChild(st);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* דף הקשר ועדכון הפרטים (חן, 29.12.26): הקישורים המלאים נמצאים רק בתוך השלב בבונוסים, שפתוח למשתתפות.
+   מדף הקיצורים מגיעים לשלב עם ?open=list או ?open=update, והדף המבוקש נפתח לבד. אין כאן מפתח ואין פרטים. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var ST = '/step/bc2eba96', K = 'twk-open', m = /[?&]open=(list|update)\b/.exec(location.search);
+    if (m && location.pathname.indexOf(ST) > 0) sessionStorage.setItem(K, m[1] + '|' + Date.now());
+    var v = (sessionStorage.getItem(K) || '').split('|'); if (!v[0] || Date.now() - v[1] > 6e5) return;
+    var t = setInterval(function () {
+      if (Date.now() - v[1] > 6e5) return clearInterval(t);
+      if (location.pathname.indexOf(ST) < 0) return;
+      var a = [].filter.call(document.querySelectorAll('a[href*="/training-directory/"]'), function (x) { return /\/update\//.test(x.href) === (v[0] === 'update'); })[0];
+      if (a) { clearInterval(t); sessionStorage.removeItem(K); location.replace(a.href); }
+    }, 400);
   } catch (e) { /* לא שוברים את האתר */ }
 })();

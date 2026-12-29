@@ -1,7 +1,7 @@
 /* "חנה, העוזרת האישית של חן": רק בהכשרה המקצועית והעסקית (חן, 17-24.12.26). שאלה אחת, תשובה אחת ברורה מתוך מאגר תשובות שמבוסס רק על דברי חן. */
 (function () {
   if (window.top !== window.self || window.__twkAssist) return; window.__twkAssist = 1;
-  var IDS = /\/participant-page\/(6a5b458b|c34e27f0)/; /* חן, 18.12.26: העוזרת רק בהכשרה המקצועית ובהכשרה העסקית, ומדברת רק עליהן ובלי מחירים */
+  var IDS = /\/participant-page\/(6a5b458b|c34e27f0)|\/welcome-1\/?$|\/talkwithkids-training-links\//, SITE = /talkwithkids\.co\.il$/.test(location.hostname); /* 29.12.26 (חן): גם בדף קיצורי ההכשרה */ /* חן, 18.12.26: העוזרת רק בהכשרה המקצועית ובהכשרה העסקית, ומדברת רק עליהן ובלי מחירים */
   var root = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* 24.12.26 (חן: "זה מבלבל ומסורבל ובעיקר לא עונה לשאלה"): בלי קטעי תמלול ובלי רשימת שיעורים. תשובה אחת מנוסחת, מתחתיה קישור לדקה בשיעור, ושאלות קרובות ללחיצה.
@@ -10,7 +10,7 @@
   var reqN = 0, HELLO = 'אפשר לשאול אותי שאלה על כל נושא מההכשרה, או לכתוב מה את מחפשת: שיעור, חוברת, משחק, קובץ או הקישור לזום.';
   /* למייל השבועי לחן (19.12.26): שם המשתתפת מכפתור החשבון באתר, ושם הקורס */
   function who() { var e = [].slice.call(document.querySelectorAll('[aria-label]')).map(function (x) { return x.getAttribute('aria-label') || ''; }).filter(function (t) { return /^החשבון של /.test(t); })[0]; return e ? e.replace(/^החשבון של /, '').trim() : 'משתתפת לא מזוהה'; }
-  function course() { return /6a5b458b/.test(location.pathname) ? 'הכשרה מקצועית' : /c34e27f0/.test(location.pathname) ? 'הכשרה עסקית' : ''; }
+  function course() { return /6a5b458b/.test(location.pathname) ? 'הכשרה מקצועית' : /c34e27f0/.test(location.pathname) ? 'הכשרה עסקית' : 'דף הקיצורים'; }
   function api(o) {
     var u = API + '?v=4'; o.who = who(); o.course = course(); if (window.__twkAssistTest) o.more = 1;
     for (var k in o) u += '&' + k + '=' + encodeURIComponent(o[k]);
@@ -18,7 +18,7 @@
   }
   /* קישור לשיעור: הנגן בעמוד (timeline.js) קורא את twkSeek וקופץ לדקה */
   function lessonLink(o, label) {
-    var a = el('a', 'twa-go', label); a.href = o.u.replace(/^https:\/\/www\.talkwithkids\.co\.il/, '');
+    var a = el('a', 'twa-go', label); a.href = o.u.replace(SITE ? /^https:\/\/www\.talkwithkids\.co\.il/ : /^$/, '');
     a.onclick = function () { try { sessionStorage.setItem('twkSeek', JSON.stringify({ u: o.u.slice(-36), at: o.at, tp: o.tp || '', n: Date.now() })); } catch (e) {} };
     return a;
   }
@@ -78,7 +78,7 @@
     if (!list.length) return;
     var w = el('div', 'twa-finds'); w.appendChild(el('p', 'twa-sub', title));
     function put(i) {
-      var a = el('a', 'twa-res'), out = /github\.io/.test(i.url); a.href = out ? i.url : i.url.replace(/^https:\/\/www\.talkwithkids\.co\.il/, ''); if (out) { a.target = '_blank'; a.rel = 'noopener'; }
+      var a = el('a', 'twa-res'), out = /github\.io/.test(i.url); a.href = out ? i.url : i.url.replace(SITE ? /^https:\/\/www\.talkwithkids\.co\.il/ : /^$/, ''); if (out) { a.target = '_blank'; a.rel = 'noopener'; }
       a.appendChild(el('b', '', i.title)); a.appendChild(el('small', '', i.where || '')); a.appendChild(el('small', '', i.program + (i.section && i.section !== i.title && i.section !== i.program ? ' › ' + i.section : '')));
       if (!i.where) a.removeChild(a.childNodes[1]);
       if (i.type === 'moment' && i.at) a.onclick = function () { try { sessionStorage.setItem('twkSeek', JSON.stringify({ u: i.url.slice(-36), at: i.at, tp: i.title, n: Date.now() })); } catch (e) {} };
@@ -167,6 +167,9 @@
     i.oninput = fit; go.onclick = send;
     i.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
   }
+  /* הכפתור של חנה שבתוך דף הקיצורים (מסגרת בתוך האתר) מבקש לפתוח את החלון */
+  window.__twkHana = function () { if (!IDS.test(location.pathname)) return; if (!root) build(); if (!root.isConnected) document.body.appendChild(root); if (!root.classList.contains('on')) root.querySelector('.twa-b').click(); if (!window.matchMedia('(pointer:coarse)').matches) root.querySelector('.twa-i').focus(); };
+  window.addEventListener('message', function (e) { if (e.origin === 'https://hen-kalimian.github.io' && e.data === 'twk-hana') window.__twkHana(); });
   setInterval(function () {
     var on = IDS.test(location.pathname);
     if (on && !root) build();
