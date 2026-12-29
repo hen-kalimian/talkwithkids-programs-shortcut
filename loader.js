@@ -332,17 +332,19 @@
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
-/* כרטיסי "בקרוב" בעמוד החנות (חן, 29.12.26). הקוד וההסבר ב-shop-cards.js. ביטול: להסיר את הקטע הזה. */
+/* עיצוב עמוד החנות וכרטיסי "בקרוב" (חן, 29.12.26). הקוד וההסבר ב-shop-cards.js. ביטול: להסיר את הקטע הזה. */
 (function () {
   try {
     if (window.top !== window.self) return;
     var t = setInterval(function () {
       if (!/^\/(myshop|shop)\/?$/.test(location.pathname)) return;
       clearInterval(t);
+      /* מסתירים את העיצוב הישן לרגע הטעינה; אם הקובץ לא הגיע תוך 3 שניות הוא חוזר */
+      var h = document.createElement('style'); h.id = 'twk-shop-hide'; h.textContent = '#comp-lvt4c2it{opacity:0}'; document.head.appendChild(h); setTimeout(function () { h.remove(); }, 3000);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop-cards.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop-cards.js?v=2';
       s.async = true; document.head.appendChild(s);
-    }, 300);
+    }, 50);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
