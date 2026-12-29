@@ -321,3 +321,13 @@
     }, 600);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* כפתור להורדת אפליקציית המשחקים בשיעורים שיש בהם משחקים (חן, 29.12.26). הקוד ב-app-button.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var s = document.createElement('script');
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=1';
+    s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
