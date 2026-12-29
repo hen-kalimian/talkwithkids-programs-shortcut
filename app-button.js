@@ -23,7 +23,9 @@
       '#twk-appd .bx>img{width:76px;height:76px;border-radius:18px}#twk-appd h2{font:800 24px/1.25 twkRubik,Arial,sans-serif;color:#D14175;margin:8px 0}#twk-appd p{font-weight:500;font-size:16px;line-height:1.5;margin:0 0 12px}' +
       '#twk-appd .st{background:#FDE1EA;border-radius:18px;padding:12px 16px;margin:0 0 14px;text-align:start;font-size:16px;line-height:1.55}#twk-appd .st b{display:block;text-align:center;color:#B8236B;font-size:18px;margin-bottom:4px}' +
       '#twk-appd ol{margin:0;padding:0 22px 0 0;list-style:decimal}#twk-appd li{margin:4px 0}' +
-      '#twk-appd a{display:block;padding:13px 18px;border-radius:99px;background:#D14175;color:#fff;font-weight:800;font-size:18px;text-decoration:none}#twk-appd .x{margin-top:10px;border:0;background:none;color:#B8236B;font:700 16px twkRubik,Arial,sans-serif;padding:10px 20px;cursor:pointer}';
+      '#twk-appd a{display:block;padding:13px 18px;border-radius:99px;background:#D14175;color:#fff;font-weight:800;font-size:18px;text-decoration:none}#twk-appd .x{margin-top:10px;border:0;background:none;color:#B8236B;font:700 16px twkRubik,Arial,sans-serif;padding:10px 20px;cursor:pointer}' +
+      /* אתר הנייד של ויקס ברוחב 320: חלונית צפופה יותר, כך שכפתור הפתיחה תמיד על המסך */
+      '@media(max-width:430px){#twk-appd{padding:8px}#twk-appd .bx{padding:14px 14px 6px}#twk-appd .bx>img{width:48px;height:48px;border-radius:12px}#twk-appd h2{font-size:19px;margin:4px 0}#twk-appd p{font-size:14px;line-height:1.4;margin:0 0 8px}#twk-appd .st{font-size:14px;line-height:1.4;padding:8px 12px;margin:0 0 8px}#twk-appd .st b{font-size:16px}#twk-appd a{font-size:16px;padding:11px 14px}#twk-appd .x{margin-top:2px}}';
     document.head.appendChild(s);
   }
   function guide(cb) {
