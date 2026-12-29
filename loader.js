@@ -272,7 +272,7 @@
       if (!/\/participant-page\//.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=28';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=29';
       s.async = true; document.head.appendChild(s);
     }, 900);
   } catch (e) { /* לא שוברים את האתר */ }
@@ -327,7 +327,7 @@
   try {
     if (window.top !== window.self) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=5';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=6';
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();

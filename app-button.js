@@ -1,6 +1,6 @@
 /* כפתור לאפליקציה "המשחקים של חן" (חן, 29.12.26), עם הסבר לפי המכשיר.
    עודכן באותו יום ("בחלק הראשון ובתוך כל שלב, שלא יפספסו"): בכל שלב, גם בלי משחק, וגם בדף הפתיחה של התוכנית.
-   הכשרה: b0f07b62. הכנה לכיתה א': 5f4cea94, c5d38dcb, 09f9f6fb, ו-38adc4ff (2024) רק למי שיש לה גם אחת מהן.
+   הכשרה: b0f07b62 המשחקים הדיגיטליים לילדים (בראש כל שלב) ו-7b1cb202 בונוסים (חן, 29.12.26). הכנה לכיתה א': 5f4cea94, c5d38dcb, 09f9f6fb, ו-38adc4ff (2024) רק למי שיש לה גם אחת מהן.
    2f3c9b67 = התוכנית "אפליקציית המשחקים לילדים": בשלב עצמו מופיע ההסבר המלא לפי המכשיר, מתחת לכפתור הפתיחה שכתוב בשלב.
    לא במספרים בקלות, קוראים בקלות ואותיות בקלות: אלה תוכניות נפרדות (חן). מי נכנסת לאפליקציה: gate-return.html. */
 (function () {
@@ -9,7 +9,7 @@
   var get = function () { try { return localStorage.getItem(KEY) === '1' } catch (e) { return false } }, set = function () { try { localStorage.setItem(KEY, '1') } catch (e) {} };
   function which() {
     var m = location.pathname.match(/\/participant-page\/([0-9a-f]{8})/); if (!m) return '';
-    if (m[1] === 'b0f07b62') return 'training';
+    if (/^(b0f07b62|7b1cb202)$/.test(m[1])) return 'training';
     if (/^(5f4cea94|c5d38dcb|09f9f6fb|2f3c9b67)$/.test(m[1])) { set(); return 'prep' }
     return m[1] === '38adc4ff' && get() ? 'prep' : '';
   }

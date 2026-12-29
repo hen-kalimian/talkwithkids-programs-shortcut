@@ -48,8 +48,15 @@
     { type: 'step', title: 'מסמך השאלות למפגש', section: '', program: 'דף הקיצורים של ההכשרה', url: 'https://hen-kalimian.github.io/talkwithkids-training-links/', kw: 'שאלות למפגש לכתוב שאלה מסמך השאלות ללייב' }
   ];
   function fLoad(items) { return fPrep(items.concat(F_EXTRA).map(function (i) { if (i.section === 'מפגשי שאלות-תשובות' && i.type !== 'moment') i.kw = (i.kw || '') + ' זום הזומים מוקלט הוקלט הקלטה הקלטות פספסתי לייב'; if (i.section === 'קבצים עסקיים') i.kw = (i.kw || '') + ' הסכם חוזה להורים שההורים חותמים קובץ שיחת מכירה'; return i; })); }
-  function fIsFind(q) { var w = fSplit(q); return /איפה|היכנ|זומ|zoom|מחפש|למצוא|קישור|לינק|להורד|להוריד|להדפ|קובצ|קבצימ|חוברת|חוברות/.test(fNorm(q)) || (w.length <= 3 && !/^(איכ|למה|מתי|כמה|האמ|מה)$/.test(w[0] || '')); }
+  function fIsFind(q) { var w = fSplit(q); return fApp(q) || /איפה|היכנ|זומ|zoom|מחפש|למצוא|קישור|לינק|להורד|להוריד|להדפ|קובצ|קבצימ|חוברת|חוברות/.test(fNorm(q)) || (w.length <= 3 && !/^(איכ|למה|מתי|כמה|האמ|מה)$/.test(w[0] || '')); }
+  /* 29.12.26 (חן): האפליקציה נמצאת בכל ניסוח וגם עם שגיאת כתיב */
+  function isApp(w){ w=String(w||'').replace(/["'`׳״?!.,]/g,'').replace(/^(וה|שה|מה|לה|בה|ה|ב|ל|ו|מ|ש|כ)(?=אפ)/,''); if(/^(אפליק|אפלק|אפילק|אפלי|אפקליצ|application|app$|אפ$)/i.test(w)) return true; if(w.length<6||w.charAt(0)!=='א') return false; var t='אפליקציה',p=[],i,j; for(j=0;j<=t.length;j++) p[j]=j; for(i=1;i<=w.length;i++){ var c=[i]; for(j=1;j<=t.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(w.charAt(i-1)===t.charAt(j-1)?0:1)); p=c; } return p[t.length]<=2; }
+  function fApp(q) { return String(q || '').split(/\s+/).some(isApp); }
   function fSearch(L, q) {
+    var r = fSearch0(L, q); if (!fApp(q)) return r;
+    return L.filter(function (i) { return i.app; }).concat(r.filter(function (i) { return !i.app; }));
+  }
+  function fSearch0(L, q) {
     var all = fSplit(q).filter(function (w) { return (w.length > 1 || /\d/.test(w)) && !F_STOP[w]; }), hard = all.filter(function (w) { return !F_SOFT[w]; }), need = hard.length ? hard : all;
     if (!need.length) return [];
     function hit(i, w) { var b = 0; fStem(w).forEach(function (f, k) { if (f.length < 2 && !/\d/.test(f)) return; var m = function (x) { return x === f || (f.length > 2 && x.indexOf(f) === 0); }; if (i._tw.some(m)) b = Math.max(b, k ? 4 : 5); else if (i._w.some(m)) b = Math.max(b, k ? 2 : 3); }); return b; }
