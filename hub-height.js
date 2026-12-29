@@ -11,15 +11,18 @@
       var fr = null, all = document.getElementsByTagName('iframe');
       for (var i = 0; i < all.length; i++) { if (all[i].contentWindow === e.source) { fr = all[i]; break } }
       if (!fr) return;
-      var sec = fr.closest('section'); if (!sec) return;
+      var sec = fr.closest('section');
+      /* 29.12.26: בדף הקיצורים של ההכשרה (/welcome-1) אין section, והדף נמתח לבד לפי גובה ההטמעה */
+      if (!sec && !/^\/welcome-1\/?$/.test(location.pathname)) return;
       var old = Math.round(fr.getBoundingClientRect().height); if (Math.abs(old - h) < 2) return;
-      var secH = Math.round(sec.getBoundingClientRect().height);
+      var secH = sec ? Math.round(sec.getBoundingClientRect().height) : 0;
       var el = fr;
-      while (el && el !== sec) {
+      while (el && el !== sec && el !== document.body) {
         var eh = Math.round(el.getBoundingClientRect().height);
         if (Math.abs(eh - old) <= 2) el.style.setProperty('height', h + 'px', 'important');
         el = el.parentElement;
       }
+      if (!sec) return;
       sec.style.setProperty('height', (secH + h - old) + 'px', 'important');
       sec.style.setProperty('min-height', (secH + h - old) + 'px', 'important');
     } catch (x) { /* לא שוברים את האתר */ }
