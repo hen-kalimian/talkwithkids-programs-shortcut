@@ -13,7 +13,7 @@
       if (!fr) return;
       var sec = fr.closest('section');
       /* 29.12.26: בדף הקיצורים של ההכשרה (/welcome-1) אין section, והדף נמתח לבד לפי גובה ההטמעה */
-      if (!sec && !/^\/welcome-1\/?$/.test(location.pathname)) return;
+      if (!sec && !/^\/welcome-(1|0|mom)\/?$/.test(location.pathname)) return;
       var old = Math.round(fr.getBoundingClientRect().height); if (Math.abs(old - h) < 2) return;
       var secH = sec ? Math.round(sec.getBoundingClientRect().height) : 0;
       var el = fr;

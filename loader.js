@@ -303,7 +303,7 @@ function twkWhen(rx, fn) {
   try {
     if (window.top !== window.self) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-height.js?v=3';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-height.js?v=4';
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
