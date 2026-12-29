@@ -42,11 +42,13 @@
   }
   var HTML = '<style>' + CSS + '</style><div class="s"><header><h1><img src="' + TITLE + '" alt="החנות שלי"></h1><a class="club" href="/mom">לחצו כאן למועדון האימהות</a></header><ul>' + PRODUCTS.map(item).join('') + '</ul></div>';
   function tick() {
+    var s0 = document.getElementById(SECTION);
     if (/^\/(myshop|shop)\/?$/.test(location.pathname)) {
       var s = document.getElementById(SECTION);
       if (s && !s.shadowRoot) s.attachShadow({ mode: 'open' }).innerHTML = HTML;
     }
-    var h = document.getElementById('twk-shop-hide'); if (h) h.remove();
+    var h = document.getElementById('twk-shop-hide'); if (h && s0 && s0.shadowRoot) h.remove();
   }
-  setInterval(tick, 250); tick();
+  /* 29.12.26: בטעינת העמוד בודקים מהר, כדי שהחנות תופיע ברגע שהמקום שלה קיים, ואחר כך לאט */
+  tick(); var fast = setInterval(tick, 30); setTimeout(function () { clearInterval(fast); setInterval(tick, 250); }, 4000);
 })();

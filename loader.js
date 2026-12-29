@@ -1,3 +1,9 @@
+/* מהירות (חן, 29.12.26: "שפר כל מה שאפשר"): מריץ קוד רק כשמגיעים לעמוד שצריך אותו, פעם אחת, גם במעבר בין עמודים בלי טעינה מחדש. */
+function twkWhen(rx, fn) {
+  if (rx.test(location.pathname)) { fn(); return; }
+  var t = setInterval(function () { if (rx.test(location.pathname)) { clearInterval(t); fn(); } }, 400);
+}
+
 /* טאבלט לאורך: העמוד מותאם לרוחב המסך במקום להיחתך בצד (18.12.26). הקוד ב-tablet-fit.js. ראשון, לפני שהעמוד מצויר. */
 (function () {
   try {
@@ -207,10 +213,11 @@
     if (document.querySelector(Q)) { document.documentElement.classList.add('twk-train'); return true; }
     return false;
   }
-  if (!flag()) {
+  twkWhen(/\/account\/programs/, function () { /* 29.12.26: רק בעמוד התוכניות, לא בכל האתר */
+    if (flag()) return;
     var mo = new MutationObserver(function () { if (flag()) mo.disconnect(); });
     mo.observe(document.documentElement, { childList: true, subtree: true });
-  }
+  });
 })();
   } catch (e) { /* לא שוברים את האתר */ }
 })();
@@ -229,10 +236,11 @@
       if (document.querySelector(Q)) { document.documentElement.classList.add('twk-kids'); return true; }
       return false;
     }
-    if (!flag()) {
+    twkWhen(/\/account\/programs/, function () { /* 29.12.26: רק בעמוד התוכניות, לא בכל האתר */
+      if (flag()) return;
       var mo = new MutationObserver(function () { if (flag()) mo.disconnect(); });
       mo.observe(document.documentElement, { childList: true, subtree: true });
-    }
+    });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
@@ -282,9 +290,11 @@
 (function () {
   try {
     if (window.top !== window.self) return;
-    var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/program-fs.js?v=1';
-    s.async = true; (document.head || document.documentElement).appendChild(s);
+    twkWhen(/\/(participant-page|challenge-page)\//, function () { /* 29.12.26: נטען רק בעמודים שצריכים אותו */
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/program-fs.js?v=1';
+      s.async = true; (document.head || document.documentElement).appendChild(s);
+    });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
@@ -326,9 +336,11 @@
 (function () {
   try {
     if (window.top !== window.self) return;
-    var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=8';
-    s.async = true; (document.head || document.documentElement).appendChild(s);
+    twkWhen(/\/participant-page\/|\/account\/programs/, function () { /* 29.12.26: נטען רק בעמודים שצריכים אותו */
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/app-button.js?v=8';
+      s.async = true; (document.head || document.documentElement).appendChild(s);
+    });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
@@ -339,6 +351,7 @@
     var t = setInterval(function () {
       if (!/^\/(myshop|shop)\/?$/.test(location.pathname)) return;
       clearInterval(t);
+      if (window.__twkShopBoot) return; /* נכנסו ישר לחנות: הקטע "מהירות" בהגדרות האתר כבר טען הכול */
       /* מסתירים את העיצוב הישן לרגע הטעינה; אם הקובץ לא הגיע תוך 3 שניות הוא חוזר */
       var h = document.createElement('style'); h.id = 'twk-shop-hide'; h.textContent = '#comp-lvt4c2it{opacity:0}'; document.head.appendChild(h); setTimeout(function () { h.remove(); }, 3000);
       /* שתי התמונות הראשונות מתחילות לרדת יחד עם הקוד, כדי שהעמוד לא יואט */
