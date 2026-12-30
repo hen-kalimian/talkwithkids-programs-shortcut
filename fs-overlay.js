@@ -122,9 +122,10 @@
   /* טלפון לרוחב: אין גובה לבזבז, ולכן הכפתורים עוברים לצד ימין והמשחק מקבל את כל הגובה */
   function box() { var W = document.documentElement.clientWidth || innerWidth, H = innerHeight, side = W > H * 1.6 && H < 480, r = side ? Math.round(W * .11) : 0; if (inp) { inp.bar.className = side ? 'side' : ''; inp.bar.style.width = side ? r + 'px' : ''; inp.bar.style.setProperty('--b', Math.round(r * .76) + 'px') } return { W: W - r, H: side ? H : H - BAR, top: side ? 0 : BAR } }
   function fit() { if (!inp) return; var b = box(); inp.w0 = inp.w; inp.t0 = Date.now(); inp.snug = 0; inp.h0 = inp.h; if (inp.fix) { inp.snug = 1; inp.fw = inp.w + inp.d; scale(); return } inp.fw = Math.max(280, Math.min(1500, Math.round(b.W * inp.h / b.H))); inp.w = inp.fw - inp.d; scale(); clearTimeout(inp.t); inp.last = null; inp.t = setTimeout(settle, 950) }
+  var nt;
   function scale() {
     var b = box(), s = Math.min(b.W / inp.fw, b.H / inp.h);
-    put(inp.f, { width: inp.fw + 'px', height: inp.h + 6 + 'px', transform: 'scale(' + s + ')', left: (b.W - inp.fw * s) / 2 + 'px', top: b.top + (b.H - inp.h * s) / 2 + 'px' });
+    put(inp.f, { width: inp.fw + 'px', height: inp.h + 6 + 'px', transform: 'scale(' + s + ')', left: (b.W - inp.fw * s) / 2 + 'px', top: b.top + (b.H - inp.h * s) / 2 + 'px' }); clearTimeout(nt); nt = setTimeout(function () { if (!inp) return; nudge(inp.f, 1); nt = setTimeout(function () { if (inp) nudge(inp.f, 1) }, 700) }, 250);
   }
   function sized(m) {
     if (!inp || !(m.w > 60) || !(m.h > 60)) return; inp.last = m;
@@ -140,7 +141,12 @@
   function undo(stay) {
     var p = inp; inp = null; ov = null; window.__twkInplace = 0; clearTimeout(p.t); p.bg.remove(); p.bar.remove();
     p.saved.forEach(function (a) { if (a[1] === null) a[0].removeAttribute('style'); else a[0].setAttribute('style', a[1]) });
-    try { p.from.postMessage({ wgOv: 0 }, '*') } catch (e) {} if (!stay) p.back();
+    try { p.from.postMessage({ wgOv: 0 }, '*') } catch (e) {} if (!stay) p.back(); [350, 1000].forEach(function (t) { setTimeout(function () { nudge(p.f) }, t) });
+  }
+  /* 30.12.26: אחרי סיבוב מסך וסגירה הדפדפן זוכר את הגודל הישן של המשחק ונגיעות לא מגיעות אליו עד שגוללים. גלילה של פיקסל הלוך ושוב מרעננת */
+  function nudge(f, on) {
+    if ((inp && !on) || going) return; var e = f.parentElement; while (e && e !== document.body && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement;
+    if (!e || e === document.body) e = document.scrollingElement; var y = e.scrollTop, d = y > 0 ? -1 : 1; e.scrollTop = y + d; requestAnimationFrame(function () { requestAnimationFrame(function () { if (Math.abs(e.scrollTop - y - d) < 1) e.scrollTop = y }) });
   }
   var rt; addEventListener('resize', function () { if (!inp) return; clearTimeout(rt); rt = setTimeout(fit, 120) });
   function push() { if (pushed && history.state && history.state.twkFsOv) return; try { history.scrollRestoration = 'manual'; /* שהדפדפן לא יקפיץ את העמוד למקום ישן כשסוגרים */ history.pushState({ twkFsOv: 1 }, '', location.href); pushed = true } catch (e) { pushed = false } }
