@@ -24,6 +24,10 @@
       var hide = /^\/welcome(1|-0|-1|-mom)?\/?$/.test(location.pathname);
       if (hide) { if (bar.parentNode) bar.parentNode.removeChild(bar); }
       else if (document.body.firstChild !== bar) document.body.insertBefore(bar, document.body.firstChild);
+      /* מסך ההתחברות מכסה את כל הדף: הכפתור צף מעליו, בלי הפס, כדי לא להסתיר את ה-X */
+      var dlg = !!document.querySelector('[data-testid="siteMembersDialogLayout"]'), st = bar.style;
+      st.position = dlg ? 'fixed' : 'sticky'; st.zIndex = dlg ? '100003' : '900'; st.background = dlg ? 'none' : '#FDE1EA'; st.boxShadow = dlg ? 'none' : '0 1px 6px rgba(209,65,117,.18)';
+      st.pointerEvents = dlg ? 'none' : 'auto'; a.style.pointerEvents = 'auto';
     }
     show(); document.addEventListener('DOMContentLoaded', show); setInterval(show, 800);   /* גם במעבר בין עמודים בלי טעינה מחדש */
   } catch (e) { /* לא שוברים את האתר */ }
