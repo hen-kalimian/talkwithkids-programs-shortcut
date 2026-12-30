@@ -20,10 +20,11 @@
     for (var i = 0; i < obs.length; i++) if (obs[i].root === root) return obs[i];
     var o = { root: root,
       near: new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { state.set(e.target, 'wake'); send(e.target, { wgWake: 1 }) } }) }, { root: root, rootMargin: '150% 0px 150% 0px' }),
-      far: new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting && !fsOn()) { state.set(e.target, 'sleep'); send(e.target, { wgSleep: 1 }) } }) }, { root: root, rootMargin: '300% 0px 300% 0px' }) };
+      far: new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting && !fsOn() && !window.__twkInplace) { state.set(e.target, 'sleep'); send(e.target, { wgSleep: 1 }) } }) }, { root: root, rootMargin: '300% 0px 300% 0px' }) };
     obs.push(o); return o;
   }
   function tick() {
+    if (window.__twkInplace) return; /* משחק מוגדל במקום (30.12.26): לא מעירים ולא מרדימים אף משחק עד הסגירה */
     var fr = frames();
     for (var i = 0; i < fr.length; i++) {
       var f = fr[i];
