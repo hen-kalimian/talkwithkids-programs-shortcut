@@ -34,6 +34,21 @@
   function hush(except) {
     [].forEach.call(document.querySelectorAll('iframe'), function (f) { var w = f.contentWindow; if (!w) return; kids(w).forEach(function (x) { if (x !== except) try { x.postMessage({ wgMute: 1 }, '*') } catch (e) {} }) });
   }
+  /* גם סרטון ומשחק לא נשמעים יחד (חן, 30.12.26: "האם יש סיטואציה שבה יישמעו שני משחקים במקביל?"): נגיעה במשחק עוצרת את סרטוני השיעור, וסרטון שמתחיל משתיק את המשחקים ואת שאר הסרטונים */
+  var VM = 'https://player.vimeo.com';
+  function vimeos() { return [].filter.call(document.querySelectorAll('iframe[src*="player.vimeo.com"]'), function (f) { return !!f.contentWindow }) }
+  function still(except) {
+    [].forEach.call(document.querySelectorAll('video'), function (v) { if (v !== except && !v.paused && !v.muted) try { v.pause() } catch (e) {} });
+    vimeos().forEach(function (f) { if (f.contentWindow !== except) try { f.contentWindow.postMessage('{"method":"pause"}', VM) } catch (e) {} });
+  }
+  document.addEventListener('play', function (e) { var v = e.target; if (v && v.tagName === 'VIDEO' && !v.muted) { hush(null); still(v) } }, true);
+  document.addEventListener('volumechange', function (e) { var v = e.target; if (v && v.tagName === 'VIDEO' && !v.muted && !v.paused) { hush(null); still(v) } }, true);
+  setInterval(function () { vimeos().forEach(function (f) { if (f.__twkHeard) return; ['play', 'pause', 'ended'].forEach(function (n) { try { f.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: n }), VM) } catch (e) {} }) }) }, 3000);
+  addEventListener('message', function (e) {
+    if (e.origin !== VM) return; var d = e.data; try { if (typeof d === 'string') d = JSON.parse(d) } catch (x) { return } if (!d || !/^(play|pause|ended)$/.test(d.event)) return;
+    var f = vimeos().filter(function (x) { return x.contentWindow === e.source })[0]; if (!f) return; f.__twkHeard = 1;
+    if (d.event === 'play') { if (!f.__twkOn && !/[?&](background|muted)=1/.test(f.src)) { f.__twkOn = 1; hush(null); still(e.source) } } else f.__twkOn = 0;
+  });
   /* שומרים את המקום בעמוד ומחזירים אליו אחרי הסגירה (30.12.26: "זה עולה לי עד למעלה ואני צריכה לגלול ולזכור איפה הייתי") */
   function keep(el) {
     var L = [], x = scrollX, y = scrollY; for (var e = el; e; e = e.parentElement) if (e.scrollTop || e.scrollLeft) L.push([e, e.scrollTop, e.scrollLeft]);
@@ -152,6 +167,7 @@
   function push() { if (pushed && history.state && history.state.twkFsOv) return; try { history.scrollRestoration = 'manual'; /* שהדפדפן לא יקפיץ את העמוד למקום ישן כשסוגרים */ history.pushState({ twkFsOv: 1 }, '', location.href); pushed = true } catch (e) { pushed = false } }
   function open(url, from, size) {
     if (ov) return; css(); src = from;
+    still(null);
     if (size && openIn(from, size)) { hush(from); push(); realFs(); return }
     hush(null);
     openBack = keep(document.activeElement && document.activeElement.tagName === 'IFRAME' ? document.activeElement : (frameOf(from) || document.body));
@@ -189,7 +205,7 @@
     var d = e.data; if (!d || typeof d !== 'object') return;
     if (d.wgFsReq && typeof d.url === 'string' && /^https:\/\/hen-kalimian\.github\.io\//.test(d.url)) open(d.url, e.source, d.size);
     else if (d.wgSize) { if (inp && e.source === inp.from) sized(d.wgSize) }
-    else if (d.wgTouch) hush(e.source);
+    else if (d.wgTouch) { hush(e.source); still(null) }
     else if (d.wgFsExit && ov) { if (d.done && inp) next(false); else close(true) }
     else if (d.wgNext) next(true, e.source);
     else if ((d.wgHere || d.wgHello) && games) { try { games.add(e.source) } catch (x) {} }
