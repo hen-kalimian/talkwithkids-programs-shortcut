@@ -363,6 +363,20 @@ function twkWhen(rx, fn) {
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
+/* דף חוות הדעת עם דפדוף בביקורות מגוגל (חן, 29.12.26). הקוד וההסבר ב-reviews.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/^\/%D7%97%D7%95%D7%95%D7%AA-%D7%93%D7%A2%D7%AA\/?$/i, function () {
+      /* מסתירים את העיצוב הישן לרגע הטעינה; אם הקובץ לא הגיע תוך 3 שניות הוא חוזר */
+      var h = document.createElement('style'); h.id = 'twk-rev-hide'; h.textContent = '#comp-lvt4c2ix{opacity:0}'; document.head.appendChild(h); setTimeout(function () { h.remove(); }, 3000);
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/reviews.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
 /* חן, 29.12.26: "אפשר להקטין את הרווח?" בדף "התוכניות שלי", בין ההודעה לבין "פעילים / הושלם". ההודעה מעל הרשימה כדי שלא תוסתר. */
 (function () {
   try {
