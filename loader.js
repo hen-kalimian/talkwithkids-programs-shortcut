@@ -413,3 +413,13 @@ function twkWhen(rx, fn) {
     document.head.appendChild(m);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* פס "חזרה לקיצורים" למי שהגיעה מדפי הקיצורים (חן, 30.12.26). הקוד ב-hub-back.js, נטען רק כשצריך. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var on = /[?&]hub=(0|1|mom)(&|$)/.test(location.search); try { on = on || sessionStorage.getItem('twk-hub'); } catch (e) { }
+    if (!on) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=1'; document.head.appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
