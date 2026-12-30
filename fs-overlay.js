@@ -178,7 +178,7 @@
     back();
   }
   var mine = 0; /* חזרה שלנו באותה כתובת: האתר לא צריך לדעת עליה, אחרת בטלפון הוא בונה את השיעור מחדש וקופץ לראש (30.12.26) */
-  addEventListener('popstate', function (e) { if (mine || ov || cancel) e.stopImmediatePropagation(); mine = 0; setTimeout(function () { try { if (!(history.state && history.state.twkFsOv)) history.scrollRestoration = 'auto' } catch (e) {} }, 1200); if (ov || cancel) { pushed = false; close(false) } }, true);
+  addEventListener('popstate', function (e) { var own = mine; if (own || ov || cancel) e.stopImmediatePropagation(); mine = 0; setTimeout(function () { try { if (!(history.state && history.state.twkFsOv)) history.scrollRestoration = 'auto' } catch (e) {} }, 1200); if (own) { if (ov) { pushed = false; push() } return } /* חזרה של סגירה קודמת שהגיעה באיחור: לא סוגרת משחק שנפתח בינתיים */ if (ov || cancel) { pushed = false; close(false) } }, true);
   addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
     if (d.wgFsReq && typeof d.url === 'string' && /^https:\/\/hen-kalimian\.github\.io\//.test(d.url)) open(d.url, e.source, d.size);
