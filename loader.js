@@ -496,4 +496,26 @@ function twkWhen(rx, fn) {
       fix(); setInterval(fix, 700);
     });
   } catch (e) { /* לא שוברים את האתר */ }
+  /* 31.12.26: לחצני "להרשמה" / "לתיאום שיחת ייעוץ" בתוך הדף מביאים תמיד לטופס (העוגן של ויקס לא זז בנייד או קפץ לראש הדף) */
+  try {
+    twkWhen(/^\/(call|read|emotional|numbers)\/?$/, function () {
+      if (window.__twkToForm) return; window.__twkToForm = 1;
+      function form() {
+        return [].filter.call(document.querySelectorAll('form'), function (f) { return f.getBoundingClientRect().height > 60 && f.querySelector('input'); })[0];
+      }
+      document.addEventListener('click', function (e) {
+        if (!/^\/(call|read|emotional|numbers)\/?$/.test(location.pathname)) return;
+        var a = e.target.closest && e.target.closest('a[data-anchor]');
+        if (!a || a.closest('header,footer,nav,#SITE_HEADER,#SITE_FOOTER')) return;
+        var f = form(); if (!f) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        var calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        function go(b) { window.scrollTo({ top: Math.max(0, f.getBoundingClientRect().top + scrollY - Math.max(90, (innerHeight - f.offsetHeight) / 3)), behavior: b }); }
+        go(calm ? 'auto' : 'smooth');
+        var mine = true; ['touchstart', 'wheel', 'keydown'].forEach(function (n) { addEventListener(n, function () { mine = false; }, { once: true, passive: true }); });
+        [1300, 2100, 3000].forEach(function (ms) { setTimeout(function () { var t = f.getBoundingClientRect().top; if (mine && (t < 40 || t > innerHeight * 0.5)) go('auto'); }, ms); }); /* תמונות שנטענות בדרך מזיזות את הטופס; לא מזיזים אם היא כבר גוללת בעצמה */
+        if (!e.detail) { var i = f.querySelector('input'); if (i) i.focus({ preventScroll: true }); } /* הפעלה ממקלדת */
+      }, true);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
 })();
