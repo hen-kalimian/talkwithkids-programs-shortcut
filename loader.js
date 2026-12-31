@@ -4,6 +4,15 @@ function twkWhen(rx, fn) {
   var t = setInterval(function () { if (rx.test(location.pathname)) { clearInterval(t); fn(); } }, 400);
 }
 
+/* תצוגה מיידית של החלק הראשון (חן, 31.12.26) גם בדפי ועד, מכירה וסילבוס. שאר דפי הנחיתה נטענים מהקטע "מהירות" בהגדרות האתר. */
+(function () {
+  try {
+    if (window.top !== window.self || !/^\/(vaad|sale|sale1|syllabus|coursesyllabus)\/?$/.test(location.pathname)) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/early-hero.js'; s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
 /* טאבלט לאורך: העמוד מותאם לרוחב המסך במקום להיחתך בצד (18.12.26). הקוד ב-tablet-fit.js. ראשון, לפני שהעמוד מצויר. */
 (function () {
   try {
