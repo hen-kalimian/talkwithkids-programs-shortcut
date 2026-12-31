@@ -482,11 +482,12 @@ function twkWhen(rx, fn) {
 (function () {
   try {
     if (window.top !== window.self) return;
-    twkWhen(/^\/(categories\/|termsofuse)/, function () {
+    twkWhen(/^\/(categories\/|termsofuse|sadna)/, function () {
       var M = { 'התפתחות-שפה': 'language', "הכנה-לכיתה-א'": 'firstgradeblog', 'אוטיזם': 'autism-blog', 'תקשורת-תומכת': '/post/alternativecommunication', 'גמגום': 'stuttering', 'דו-לשוניות': 'bilingual', 'הקראת-סיפורים': 'books' };
       function fix() {
-        document.querySelectorAll('a[href*="tamikatash.wixsite.com"],a[href*="privacy-policy)"]').forEach(function (a) {
+        document.querySelectorAll('a[href*="tamikatash.wixsite.com"],a[href*="privacy-policy)"],a[href*="/courses-1/payment/"]').forEach(function (a) {
           var h = decodeURIComponent(a.getAttribute('href'));
+          if (h.indexOf('/courses-1/payment/') >= 0) { a.href = '/product-page/tthtouchchat'; return; } /* "הדיל הנמכר ביותר" בדף הסדנאות: עמוד התשלום הישן מוביל לחנות הכללית */
           if (h.indexOf('privacy-policy)') > 0) { a.href = '/privacy-policy'; return; }
           var k = M[h.split('/categories/')[1]];
           a.href = k ? (k[0] === '/' ? k : '/bloging/categories/' + k) : '/bloging'; a.target = '_self';
