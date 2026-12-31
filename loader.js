@@ -527,4 +527,13 @@ function twkWhen(rx, fn) {
       document.head.appendChild(st);
     });
   } catch (e) { /* לא שוברים את האתר */ }
+  /* 31.12.26: /read במחשב ובטאבלט: תיבה שקופה וריקה ישבה מעל טופס ההרשמה וחסמה הקלדה ולחיצה */
+  try {
+    twkWhen(/^\/read\/?$/, function () {
+      if (document.getElementById('twk-read-form')) return;
+      var st = document.createElement('style'); st.id = 'twk-read-form';
+      st.textContent = '#comp-mbxdg7mh,#comp-mbxdg7mh *{pointer-events:none!important}#comp-mbxdg7qh{position:relative;z-index:1}';
+      document.head.appendChild(st);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
 })();
