@@ -518,4 +518,13 @@ function twkWhen(rx, fn) {
       }, true);
     });
   } catch (e) { /* לא שוברים את האתר */ }
+  /* 31.12.26: /numbers בנייד: מרווח שלילי של 110px גרם לתמונת ההמלצה לכסות את לחצן ההרשמה */
+  try {
+    twkWhen(/^\/numbers\/?$/, function () {
+      if (document.getElementById('twk-numbers-form')) return;
+      var st = document.createElement('style'); st.id = 'twk-numbers-form';
+      st.textContent = '@media(max-width:750px){#comp-lrwez5uv1>[data-testid=inline-content]>[data-testid=mesh-container-content]{margin-bottom:0!important}}';
+      document.head.appendChild(st);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
 })();
