@@ -537,3 +537,16 @@ function twkWhen(rx, fn) {
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* בלוג: "All Posts" מוצג בעברית (31.12.26). משנה רק את הטקסט שעל המסך. */
+twkWhen(/^\/blog/, function () {
+  try {
+    if (window.top !== window.self) return;
+    var n = 0, t = setInterval(function () {
+      if (++n > 60) clearInterval(t);
+      if (!document.body || !/^\/blog/.test(location.pathname)) return;
+      var w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), x;
+      while ((x = w.nextNode())) if (x.data.trim() === 'All Posts') x.data = 'כל הפוסטים';
+    }, 700);
+  } catch (e) { /* לא שוברים את האתר */ }
+});
