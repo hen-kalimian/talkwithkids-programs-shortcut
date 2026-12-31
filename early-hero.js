@@ -8,7 +8,10 @@
     var M = { course: ['comp-mvnq7uvn', P + 'course-new/p1.html'], book: ['comp-mvqgqdui', P + 'book-new/p1.html'], teach: ['comp-mvqzpqhg', P + 'teach-new/p1.html'],
       toddler: ['comp-mvuu16k4', P + 'toddler-new/p1.html'], autism: ['comp-myb6lpai', P + 'autism-new/p1.html'],
       vaad: ['comp-mvqhk9tx', P + 'vaad-new/p1.html'], sale: ['comp-mvnumvuh', P + 'sale-new/s1.html'], sale1: ['comp-mvr4gr5t', P + 'sale1-new/p1.html'], /* 31.12.26 */
-      syllabus: ['comp-mxutla03', G + 'talkwithkids-training-links/syllabus.html'], coursesyllabus: ['comp-mxvr2h0f', G + 'talkwithkids-training-links/coursesyllabus.html'], mom: ['comp-mvlgaj87', G + 'writing-games/mom-landing/part1.html'] };
+      syllabus: ['comp-mxutla03', G + 'talkwithkids-training-links/syllabus.html'], coursesyllabus: ['comp-mxvr2h0f', G + 'talkwithkids-training-links/coursesyllabus.html'], mom: ['comp-mvlgaj87', G + 'writing-games/mom-landing/part1.html'],
+      /* 31.12.26: דפים שנשארו לבנים עד 30 שניות. 1 בסוף = התצוגה המיידית נשארת (סרטון או שאלון: החלפה הייתה מתחילה אותם מהתחלה) */
+      welcome: ['comp-mvira2a1', P + 'welcome.html', 1], welcome1: ['comp-mvirbwoe', G + 'talkwithkids-training-links/welcome.html', 1], how: ['comp-mvjoqp3g', G + 'talkwithkids-training-links/welcome-general.html', 1],
+      ask: ['comp-mu2ytaus', G + 'talkwithkids-quiz-hachshara/', 1], workbook: ['comp-mv82ygsk', G + 'workbook-embed/'], 'welcome-mom': ['comp-mvirecwl', G + 'writing-games/mom-club-home/'] };
     var path = location.pathname, m = M[path.replace(/\//g, '')]; if (!m) return;
     var f = null, real = null, ready = false, done = false, t0 = Date.now();
     function place() {
@@ -33,11 +36,12 @@
       place();
       if (!real) {
         var c2 = document.getElementById(m[0]), i = c2 && c2.querySelector('iframe[src*="github.io"]');
+        if (i && m[2]) { real = i; i.src = 'about:blank'; i.style.visibility = 'hidden'; return; } /* שלא יתנגנו שני סרטונים יחד */
         if (i) { real = i; i.addEventListener('load', function () { setTimeout(function () { ready = true; }, 700); }); setTimeout(function () { ready = true; }, 8000); }
       }
       /* מי שכבר לחצה בתוך התצוגה (סרטון, קרוסלה): לא מחליפים לה באמצע */
-      if (ready && document.activeElement !== f) stop();
-      if (!real && Date.now() - t0 > 60000) stop();
+      if (ready && !m[2] && document.activeElement !== f) stop();
+      if (!real && !m[2] && Date.now() - t0 > 60000) stop();
     }
     var t = setInterval(tick, 60); tick();
     window.addEventListener('resize', function () { if (f && !done) place(); });

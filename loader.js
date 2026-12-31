@@ -7,8 +7,8 @@ function twkWhen(rx, fn) {
 /* תצוגה מיידית של החלק הראשון (חן, 31.12.26) גם בדפי ועד, מכירה וסילבוס. שאר דפי הנחיתה נטענים מהקטע "מהירות" בהגדרות האתר. */
 (function () {
   try {
-    if (window.top !== window.self || !/^\/(vaad|sale|sale1|syllabus|coursesyllabus)\/?$/.test(location.pathname)) return;
-    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/early-hero.js'; s.async = true;
+    if (window.top !== window.self || !/^\/(vaad|sale|sale1|syllabus|coursesyllabus|welcome|welcome1|welcome-mom|how|ask|workbook)\/?$/.test(location.pathname)) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/early-hero.js?v=2'; s.async = true;
     (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
