@@ -187,10 +187,10 @@ function twkWhen(rx, fn) {
   try {
     if (window.top !== window.self) return;
     var t = setInterval(function () {
-      if (!/^\/(kids|book|course|teach)\/?$/.test(location.pathname)) return;
+      if (!/^\/(kids|book|course|teach|8|toddler|mom)\/?$/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/landing-extras.js?v=5';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/landing-extras.js?v=6';
       s.async = true; document.head.appendChild(s);
     }, 500);
   } catch (e) { /* לא שוברים את האתר */ }
@@ -429,7 +429,7 @@ function twkWhen(rx, fn) {
   try {
     if (window.top !== window.self) return;
     twkWhen(/^\/(%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים)\/?$/i, function () {
-      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=1'; s.async = true; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=2'; s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
