@@ -423,3 +423,13 @@ function twkWhen(rx, fn) {
     var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=3'; document.head.appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* הסיפורים החברתיים של חן בדף הסיפורים להורדה, במקום הקבצים הישנים (חן, 31.12.26). ההתאמה בין הקבצים ב-stories-swap.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/^\/(%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים)\/?$/i, function () {
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=1'; s.async = true; document.head.appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
