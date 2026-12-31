@@ -371,7 +371,7 @@ function twkWhen(rx, fn) {
       /* מסתירים את העיצוב הישן לרגע הטעינה; אם הקובץ לא הגיע תוך 3 שניות הוא חוזר */
       var h = document.createElement('style'); h.id = 'twk-rev-hide'; h.textContent = '#comp-lvt4c2ix{opacity:0}'; document.head.appendChild(h); setTimeout(function () { h.remove(); }, 3000);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/reviews.js?v=1';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/reviews.js?v=2';
       s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
@@ -452,6 +452,38 @@ function twkWhen(rx, fn) {
       var h = document.documentElement, c = document.createElement('style'); c.textContent = 'html[data-twkfw] main #SITE_PAGES{visibility:hidden}'; document.head.appendChild(c);
       h.setAttribute('data-twkfw', '1'); setTimeout(function () { h.removeAttribute('data-twkfw'); }, 5000);
       var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads.js?v=2'; s.async = true; document.head.appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* דף הבית המחודש (חן אישרה 31.12.26). הקוד ב-home.js. בכניסה ישירה הוא נטען מהקוד המותאם "Home Redesign" בראש הדף; כאן רק למעבר לדף הבית מדף אחר. ביטול: לכבות שם ולהסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/^\/$/, function () {
+      if (window.__twkHome || document.querySelector('script[src*="/home.js"]')) return;
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/home.js?v=1';
+      s.async = true; document.head.appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* קישורים ישנים שלא נפתחו (בדיקת כל הלחצנים, 31.12.26): דפי הקטגוריות הישנים הובילו לאתר ישן שנסגר, ובתקנון הכתובת של מדיניות הפרטיות נכתבה עם סוגריים. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/^\/(categories\/|termsofuse)/, function () {
+      var M = { 'התפתחות-שפה': 'language', "הכנה-לכיתה-א'": 'firstgradeblog', 'אוטיזם': 'autism-blog', 'תקשורת-תומכת': '/post/alternativecommunication', 'גמגום': 'stuttering', 'דו-לשוניות': 'bilingual', 'הקראת-סיפורים': 'books' };
+      function fix() {
+        document.querySelectorAll('a[href*="tamikatash.wixsite.com"],a[href*="privacy-policy)"]').forEach(function (a) {
+          var h = decodeURIComponent(a.getAttribute('href'));
+          if (h.indexOf('privacy-policy)') > 0) { a.href = '/privacy-policy'; return; }
+          var k = M[h.split('/categories/')[1]];
+          a.href = k ? (k[0] === '/' ? k : '/bloging/categories/' + k) : '/bloging'; a.target = '_self';
+        });
+      }
+      fix(); setInterval(fix, 700);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
