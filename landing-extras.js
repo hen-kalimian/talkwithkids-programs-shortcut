@@ -1,6 +1,6 @@
 /* תוספות לדפי האתר בלי עורך (חן, 17.12.26):
    1. /kids: עיצוב הכפתור "למשחקים הדיגיטליים" ורווח מתחתיו.
-   2. /book, /course, /teach: טיימר עד מוצאי שבת בראש הדף ומעל כל טופס. מתאפס לבד כל שבוע (שעון ישראל), אין צורך בעדכון ידני. */
+   2. /book, /course, /teach, /8, /toddler, /mom: טיימר עד מוצאי שבת בראש הדף ומעל כל טופס. מתאפס לבד כל שבוע (שעון ישראל), אין צורך בעדכון ידני. */
 (function () {
   try {
     if (window.top !== window.self || window.__twkExtras) return;
@@ -28,7 +28,7 @@
       '.twk-timer .u s{display:block;text-decoration:none;font-size:11px;line-height:1.2;color:#27413C;margin-top:0}' +
       '@media(max-width:600px){.twk-timer{max-width:330px}.twk-timer b.t{font-size:14px}.twk-timer .u{min-width:52px}.twk-timer .u i{font-size:19px}}';
     document.head.appendChild(css);
-    if (/^\/(kids|book|course|teach)\/?$/.test(location.pathname)) {
+    if (/^\/(kids|book|course|teach|8|toddler|mom)\/?$/.test(location.pathname)) {
       var fl = document.createElement('link'); fl.rel = 'stylesheet';
       fl.href = 'https://fonts.googleapis.com/css2?family=Rubik:wght@400;800&display=swap';
       document.head.appendChild(fl);
@@ -67,9 +67,17 @@
       ['ימים', 'שעות', 'דקות', 'שניות'].forEach(function (l) { h += '<div class="u"><i>00</i><s>' + l + '</s></div>'; });
       t.innerHTML = h + '</div>'; return t;
     }
-    function place(s, t, h) { t.setAttribute('data-h', String(h)); s.style.setProperty('margin-top', (h + 12) + 'px', 'important'); t.style.top = -(h + 6) + 'px'; }
+    function place(s, t, h) { t.setAttribute('data-h', String(h)); s.style.setProperty('margin-top', (h + 12 + (+s.getAttribute('data-twk-t') || 0)) + 'px', 'important'); t.style.top = -(h + 6) + 'px'; }
+    /* אתגר 8 הימים (חן, 31.12.26): "עד מוצאי שבת" במקום "עד חצות", וחודש ראשון במועדון בשקל אחד */
+    var SWAP8 = [['מכירה מוקדמת לנרשמות עד חצות', 'מכירה מוקדמת לנרשמות עד מוצאי שבת'], ['בחצות המחיר יעלה וההזדמנות לא תחזור', 'ההטבה מסתיימת במוצאי שבת'], ['חודש ליווי במועדון האימהות', 'חודש ראשון בשקל אחד במועדון האימהות']];
+    function swap8() {
+      var m = document.querySelector('main'); if (!m) return;
+      var w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) SWAP8.forEach(function (p) { if (n.nodeValue.indexOf(p[0]) >= 0) n.nodeValue = n.nodeValue.replace(p[0], p[1]); });
+    }
     function ensure() {
       var path = location.pathname.replace(/\/+$/, '');
+      if (path === '/8') swap8();
       if (path === '/kids') {
         var a = document.querySelector('a[aria-label="למשחקים הדיגיטליים"]');
         if (a && !a.querySelector('.twk-ico')) {
@@ -78,7 +86,7 @@
           var sec = a.closest('section'); if (sec) sec.classList.add('twk-games-sec');
         }
       }
-      if (/^\/(book|course|teach)$/.test(path)) {
+      if (/^\/(book|course|teach|8|toddler|mom)$/.test(path)) {
         var main = document.querySelector('main'); if (!main) return;
         var targets = [], first = main.querySelector('section');
         if (first) targets.push(first);
@@ -86,6 +94,12 @@
           if (!f.offsetHeight) return;
           var s = f.closest('section'); if (!s) return;
           if (s.querySelector('iframe')) s = f.closest('[id^="comp-"]') || s;
+          /* דפים שבהם אזור הטופס ארוך (/8): הטיימר נצמד לכרטיס של הטופס ולא לראש האזור הרחוק ממנו */
+          if (/^\/(8|toddler|mom)$/.test(path)) {
+            var ft = f.getBoundingClientRect().top, held = f.closest('[data-twk-t]');
+            if (held) s = held;
+            else if (ft - s.getBoundingClientRect().top > 400) for (var e = f.closest('[id^="comp-"]'); e && e.tagName !== 'SECTION'; e = e.parentElement && e.parentElement.closest('[id^="comp-"]')) { if (ft - e.getBoundingClientRect().top > 300) break; s = e; }
+          }
           if (targets.indexOf(s) < 0) targets.push(s);
         });
         var added = false;
@@ -93,6 +107,7 @@
           var ex = s.querySelector(':scope > .twk-timer');
           if (ex) { var he = ex.offsetHeight; if (he && ex.getAttribute('data-h') !== String(he)) place(s, ex, he); return; }
           var t = make();
+          if (s.tagName !== 'SECTION' && /^\/(8|toddler|mom)$/.test(path)) s.setAttribute('data-twk-t', String(Math.max(0, parseFloat(getComputedStyle(s).marginTop) || 0)));
           if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
           s.style.setProperty('overflow', 'visible', 'important');
           s.appendChild(t); place(s, t, t.offsetHeight || 86); added = true;
