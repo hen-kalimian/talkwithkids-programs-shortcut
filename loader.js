@@ -580,3 +580,15 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
     var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/blog.js?v=1'; s.async = true; document.head.appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 });
+
+/* הסבר בשיעור שעוד לא נפתח בתוכניות שנפתחות בהדרגה (חן, 1.1.27). הקוד ב-program-locked.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/\/participant-page\//, function () {
+      var s = document.createElement('script');
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/program-locked.js?v=1';
+      s.async = true; (document.head || document.documentElement).appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
