@@ -357,7 +357,7 @@ function twkWhen(rx, fn) {
       /* שתי התמונות הראשונות מתחילות לרדת יחד עם הקוד, כדי שהעמוד לא יואט */
       ['booklets', 'book'].forEach(function (n) { var p = document.createElement('link'), u = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop/v3-' + n; p.rel = 'preload'; p.as = 'image'; p.setAttribute('imagesizes', '(max-width:700px) 150px, 360px'); p.setAttribute('imagesrcset', u + '-480.webp 480w, ' + u + '-800.webp 800w'); p.setAttribute('fetchpriority', 'high'); document.head.appendChild(p); });
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop-cards.js?v=3';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop-cards.js?v=4';
       s.async = true; document.head.appendChild(s);
     }, 50);
   } catch (e) { /* לא שוברים את האתר */ }

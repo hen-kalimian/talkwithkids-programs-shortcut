@@ -6,7 +6,7 @@
   if (window.__twkShop) return; window.__twkShop = 1;
   var BASE = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop/v3-';
   var PRODUCTS = [
-    { id: 'booklets', url: '', title: 'קוראים בקלות ספרונים', sub: 'ספרוני קריאה מודפסים עם ניקוד, מהברות ועד סיפורים', alt: 'ערכת קוראים בקלות ספרונים' },
+    { id: 'booklets', img: 'booklets-kit', url: '', title: 'ערכת הקריאה הראשונה שלי', sub: '100 עמודים מודפסים עם ניקוד, מהברות ועד סיפורים, בשיטת קוראים בקלות', alt: 'ערכת הקריאה הראשונה שלי' },
     { id: 'book', url: '/book', title: 'האותיות הסודיות של גיא', sub: 'ספר ילדים לחיזוק הביטחון העצמי של הילד והאמונה שלו בעצמו', alt: 'הספר האותיות הסודיות של גיא וחן קלימיאן' },
     { id: 'mapping', url: '', title: 'המבדק הדיגיטלי', sub: 'כלי מיפוי לנשות חינוך וטיפול למוכנות לכיתה א\'', alt: 'חן וילד מסתכלים יחד בטאבלט' },
     { id: 'course', url: '/course', title: 'הכנה מלאה לכיתה א\'', sub: 'מספרים, אותיות, קריאה ועוד', alt: 'חן מראה לילד קלפי אותיות' },
@@ -35,7 +35,7 @@
     '@media(max-width:700px){header{padding:14px 10px 17px}h1{margin-bottom:10px}h1 img{height:56px}.club{font-size:15px;padding:10px 22px}ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px 8px 22px}li{border-radius:14px;padding-bottom:12px}h2{font-size:14px;margin:9px 5px 2px}p{font-size:12.5px;line-height:1.4;margin:0 6px 9px}.b{font-size:13.5px;padding:9px 17px}}' +
     '@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
   function item(c, i) {
-    var u = BASE + c.id, pic = '<img ' + (i > 1 ? 'loading="lazy" ' : 'fetchpriority="high" ') + 'decoding="async" sizes="(max-width:700px) 150px, 360px" srcset="' + u + '-480.webp 480w, ' + u + '-800.webp 800w" src="' + u + '-800.webp" alt="' + c.alt + '" width="800" height="600">';
+    var u = BASE + (c.img || c.id), pic = '<img ' + (i > 1 ? 'loading="lazy" ' : 'fetchpriority="high" ') + 'decoding="async" sizes="(max-width:700px) 150px, 360px" srcset="' + u + '-480.webp 480w, ' + u + '-800.webp 800w" src="' + u + '-800.webp" alt="' + c.alt + '" width="800" height="600">';
     return '<li data-twk-shop="' + c.id + '">' + (c.url ?
       '<a class="p" href="' + c.url + '" tabindex="-1">' + pic + '</a><h2><a href="' + c.url + '">' + c.title + '</a></h2><p>' + c.sub + '</p><a class="b" href="' + c.url + '" aria-label="פרטים נוספים: ' + c.title + '">פרטים נוספים</a>' :
       '<span class="p">' + pic + '</span><h2>' + c.title + '</h2><p>' + c.sub + '</p><span class="b soon">בקרוב</span>') + '</li>';
