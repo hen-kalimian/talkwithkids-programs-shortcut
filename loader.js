@@ -550,3 +550,25 @@ twkWhen(/^\/blog/, function () {
     }, 700);
   } catch (e) { /* לא שוברים את האתר */ }
 });
+
+/* צפייה בקובץ בתוך העמוד, עם "סגירה" ו"הורדה", בלי לשונית חדשה (חן, 31.12.26). הקוד ב-file-view.js. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self || /\/(participant-page|checkout|payment|cart-page)/.test(location.pathname)) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/file-view.js?v=1'; s.async = true; document.head.appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* פחות לשוניות (חן, 31.12.26): קישור לעמוד אחר באתר נפתח באותו חלון. נשארים בלשונית חדשה: אתרים אחרים (וואטסאפ, אינסטגרם), עמודי תקנון ופרטיות (כדי שטופס שהתחילו למלא לא יימחק), תשלום, ולחיצה מתוך תוכנית או טופס. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[target=_blank][href]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (!/^(www\.)?talkwithkids\.co\.il$/.test(u.hostname) || /\.[a-z0-9]{2,4}$/i.test(u.pathname) || /\/(termsofuse|privacy-policy|cancellation|accessibility|payment|checkout|cart-page|courses-1)/.test(u.pathname)) return;
+      if (/\/(participant-page|checkout|payment|cart-page)/.test(location.pathname) || a.closest('form')) return;
+      a.target = '_self';
+    }, true);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
