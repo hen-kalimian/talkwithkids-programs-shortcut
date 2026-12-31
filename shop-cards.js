@@ -6,7 +6,7 @@
   if (window.__twkShop) return; window.__twkShop = 1;
   var BASE = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/shop/v3-';
   var PRODUCTS = [
-    { id: 'booklets', img: 'booklets-kit', url: '', title: 'ערכת הקריאה הראשונה שלי', sub: '100 עמודים מודפסים עם ניקוד, מהברות ועד סיפורים, בשיטת קוראים בקלות', alt: 'ערכת הקריאה הראשונה שלי' },
+    { id: 'booklets', img: 'booklets-kit2', url: '', title: 'ערכת הקריאה הראשונה שלי', sub: '100 עמודים מודפסים עם ניקוד, מהברות ועד סיפורים, בשיטת קוראים בקלות', alt: 'ערכת הקריאה הראשונה שלי' },
     { id: 'book', url: '/book', title: 'האותיות הסודיות של גיא', sub: 'ספר ילדים לחיזוק הביטחון העצמי של הילד והאמונה שלו בעצמו', alt: 'הספר האותיות הסודיות של גיא וחן קלימיאן' },
     { id: 'mapping', url: '', title: 'המבדק הדיגיטלי', sub: 'כלי מיפוי לנשות חינוך וטיפול למוכנות לכיתה א\'', alt: 'חן וילד מסתכלים יחד בטאבלט' },
     { id: 'course', url: '/course', title: 'הכנה מלאה לכיתה א\'', sub: 'מספרים, אותיות, קריאה ועוד', alt: 'חן מראה לילד קלפי אותיות' },
