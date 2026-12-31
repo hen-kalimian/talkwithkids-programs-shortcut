@@ -7,7 +7,7 @@
   /* 24.12.26 (חן: "זה מבלבל ומסורבל ובעיקר לא עונה לשאלה"): בלי קטעי תמלול ובלי רשימת שיעורים. תשובה אחת מנוסחת, מתחתיה קישור לדקה בשיעור, ושאלות קרובות ללחיצה.
      השירות הפרטי בגוגל (assistant-agent/gas_code.js, reply4) בוחר את התשובה מתוך מאגר שמבוסס רק על דברי חן. */
   var API = 'https://script.google.com/macros/s/AKfycbyvMzHmPuuCC9JVa40mXYSh07Q0oeLOPERYimC0fxgvX8ocdMUW5J7V2nxqgqhE4j340w/exec';
-  var reqN = 0, HELLO = 'אפשר לשאול אותי שאלה על כל נושא מההכשרה, או לכתוב מה את מחפשת: שיעור, חוברת, משחק, קובץ או הקישור לזום.';
+  var reqN = 0, pendQ = '', goB = null, HELLO = 'אפשר לשאול אותי שאלה על כל נושא מההכשרה, או לכתוב מה את מחפשת: שיעור, חוברת, משחק, קובץ או הקישור לזום.';
   /* למייל השבועי לחן (19.12.26): שם המשתתפת מכפתור החשבון באתר, ושם הקורס */
   function who() { var e = [].slice.call(document.querySelectorAll('[aria-label]')).map(function (x) { return x.getAttribute('aria-label') || ''; }).filter(function (t) { return /^החשבון של /.test(t); })[0]; return e ? e.replace(/^החשבון של /, '').trim() : 'משתתפת לא מזוהה'; }
   function course() { return /6a5b458b/.test(location.pathname) ? 'הכשרה מקצועית' : /c34e27f0/.test(location.pathname) ? 'הכשרה עסקית' : 'דף הקיצורים'; }
@@ -117,10 +117,11 @@
     }
   }
   function ask(box, q, id) {
-    q = q.replace(/\s+/g, ' ').trim(); if (q.length < 2) return;
-    var my = ++reqN; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); box.appendChild(el('p', 'twa-hint', 'רגע, אני בודקת...'));
-    Promise.all([api(id ? { q: q, id: id } : { q: q }).catch(function () { return null; }), id ? [] : fGet()]).then(function (r) { if (my !== reqN) return; var j = r[0]; if (!j || !j.ok) { if (!r[1].length || !fSearch(r[1], q).length) throw 0; j = { ok: true }; } show(box, q, j, r[1]); })
-      .catch(function () { if (my !== reqN) return; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); box.appendChild(el('p', 'twa-hint', 'משהו השתבש בחיבור. אפשר לשאול שוב בעוד רגע.')); });
+    q = q.replace(/\s+/g, ' ').trim(); if (q.length < 2 || pendQ === q) return; /* 31.12.26: התשובה מגיעה אחרי כ-4 שניות, ונשים לחצו שוב ושוב ואותה שאלה נשלחה עד 5 פעמים */
+    pendQ = q; if (goB) { goB.disabled = true; goB.textContent = 'רגע...'; } var free = function () { if (pendQ === q) { pendQ = ''; if (goB) { goB.disabled = false; goB.textContent = 'לשאול'; } } };
+    var my = ++reqN; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); (function () { var w = el('p', 'twa-hint twa-wait', 'רגע, אני בודקת... '); for (var d = 0; d < 3; d++) w.appendChild(el('i')); box.appendChild(w); })();
+    Promise.all([api(id ? { q: q, id: id } : { q: q }).catch(function () { return null; }), id ? [] : fGet()]).then(function (r) { free(); if (my !== reqN) return; var j = r[0]; if (!j || !j.ok) { if (!r[1].length || !fSearch(r[1], q).length) throw 0; j = { ok: true }; } show(box, q, j, r[1]); })
+      .catch(function () { free(); if (my !== reqN) return; box.textContent = ''; box.appendChild(el('p', 'twa-you', q)); box.appendChild(el('p', 'twa-hint', 'משהו השתבש בחיבור. אפשר לשאול שוב בעוד רגע.')); });
   }
   function build() {
     var st = el('style'); st.textContent =
@@ -141,6 +142,7 @@
       + '.twa-ans{background:#FFF8FA;border:1px solid #FDE1EA;border-radius:16px;padding:10px 12px;margin-top:10px;text-align:right}.twa-intro{margin:0 0 4px;font-size:13.5px;line-height:1.3;font-weight:700;color:#B8236B}'
       + '.twa-q{margin:0;padding:2px 10px 2px 0;border-right:3px solid #FBC5D6;font-size:14.5px;line-height:1.38;color:#27413C;white-space:pre-line;overflow-wrap:anywhere}'
       + '.twa-ttl{display:block;font-size:14px;line-height:1.5;color:#27413C;font-weight:700}.twa-head{margin:10px 4px 0}.twa-tg{display:block;border:0;background:none;padding:0;margin-top:6px;font-family:inherit;font-size:13.5px;font-weight:700;color:#EF406E;text-decoration:underline;cursor:pointer;text-align:right}.twa-q[hidden]{display:none}.twa-ans .twa-q{margin-top:8px}.twa-src{display:block;margin-top:6px;font-size:12px;color:#7b8791}.twa-go{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#EF406E!important;text-decoration:underline!important}'
+      + '.twa-send:disabled{opacity:.6;cursor:default}.twa-wait i{display:inline-block;width:9px;height:9px;margin:0 2px;border-radius:50%;background:#EF406E;animation:twaDot 1s infinite ease-in-out}.twa-wait i:nth-of-type(2){animation-delay:.16s}.twa-wait i:nth-of-type(3){animation-delay:.32s}@keyframes twaDot{0%,70%,100%{transform:translateY(0);opacity:.35}35%{transform:translateY(-6px);opacity:1}}'
       + '.twa-you{margin:10px 6px 4px;font-size:14.5px;line-height:1.35;font-weight:700;color:#B8236B}.twa-main{padding:13px 14px;background:#fff;border:2px solid #FBC5D6}.twa-line{font-size:15.5px;line-height:1.5;color:#27413C}.twa-step{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:#27413C;margin-top:7px}.twa-step i{flex:none;width:23px;height:23px;border-radius:50%;background:#FDE1EA;color:#B8236B;font-style:normal;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.twa-main .twa-go{margin-top:11px}.twa-no{display:block;border:0;background:none;padding:8px 6px 2px;font-size:12.5px;color:#7b8791;text-decoration:underline;cursor:pointer}.twa-sub{margin:12px 6px 2px;font-size:13.5px;font-weight:700;color:#3a4f4a}.twa-chip{display:block;width:100%;text-align:right;border:1.5px solid #FBC5D6;background:#FFF8FA;color:#27413C;border-radius:14px;padding:9px 12px;margin-top:6px;font-size:14px;line-height:1.3;cursor:pointer}.twa-chip:hover{border-color:#EF406E}.twa-send{display:block;margin:6px auto 2px;border:0;border-radius:999px;background:#EF406E;color:#fff;font-weight:700;font-size:15px;padding:9px 34px;cursor:pointer}'
       + '.twa-more{display:block;margin:12px auto 4px;border:2px solid #FBC5D6;background:#fff;color:#B8236B;font-weight:700;font-size:14px;border-radius:999px;padding:8px 22px;cursor:pointer}'
       /* 24.12.26: הכפתור 'מסך מלא לתוכנית' (program-fs.js) ישב בדיוק על הכפתור של חנה והסתיר אותו */
@@ -157,7 +159,7 @@
     x.type = 'button'; x.setAttribute('aria-label', 'סגירה'); t.appendChild(x);
     var i = el('textarea', 'twa-i'); i.rows = 1; i.placeholder = 'מה השאלה שלך, או מה לחפש?'; i.setAttribute('aria-label', 'שאלה לעוזרת');
     i.setAttribute('enterkeyhint', 'send');
-    var l = el('div', 'twa-l'), go = el('button', 'twa-send', 'לשאול'); go.type = 'button'; l.appendChild(el('p', 'twa-hint', HELLO));
+    var l = el('div', 'twa-l'), go = goB = el('button', 'twa-send', 'לשאול'); go.type = 'button'; l.appendChild(el('p', 'twa-hint', HELLO));
     p.appendChild(t); p.appendChild(i); p.appendChild(go); p.appendChild(l); root.appendChild(p);
     var b = el('button', 'twa-b', ''); b.type = 'button'; b.setAttribute('aria-label', 'חנה, העוזרת האישית של חן'); b.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v3"/><circle cx="16" cy="3" r="1.4" fill="currentColor" stroke="none"/><rect x="5" y="7.5" width="22" height="17" rx="6.5"/><path d="M2.5 14.5v4M29.5 14.5v4"/><circle cx="11.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="20.5" cy="15" r="1.7" fill="currentColor" stroke="none"/><path d="M11 19.6c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5"/><path d="M12 24.5v2.5M20 24.5v2.5"/></svg><span>חנה, העוזרת האישית</span>'; root.appendChild(b);
     b.onclick = function () {
