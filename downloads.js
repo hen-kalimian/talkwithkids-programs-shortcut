@@ -4,11 +4,11 @@
   if (window.__twkFld) return; window.__twkFld = 1;
   var B = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/', BK = 'https://hen-kalimian.github.io/writing-games/booklets/';
   var F = [
-    ['סיפורים חברתיים', '/סמלים', 'stories', 'p'], ['להורים', '/parents', 'parents', 'm'], ['מיומנויות חברתיות', '/socialskills', 'social', 'b'], ['לוחות תקשורת', '/communicationboards', 'boards', 'y'],
-    ['חוברות להורדה', '/booklets', 'booklets', 'm'], ['רצפים למשחק סימבולי', '/symbolical', 'play', 'p'], ['מתכונים אורייניים', '/recipes', 'recipes', 'y'], ['הורדות', '', 'hunt', 'b']
+    ['סיפורים חברתיים', '/סמלים', 'stories', 'p'], ['להורים', '/parents', 'parents', 'm'], ['מיומנויות חברתיות', '/socialskills', 'social', 'b'], ['לוחות תקשורת', '/communicationboards', 'boards', 'p'],
+    ['כרטיסיות היגוי', '/steeringtabs', 'speech', 'm'], ['סמלים להדפסה', '/סיפורים-חברתיים', 'symbols', 'y'], ['חוברות להורדה', '/booklets', 'booklets', 'b'], ['רצפים למשחק סימבולי', '/symbolical', 'play', 'p'], ['מתכונים אורייניים', '/recipes', 'recipes', 'y'], ['הורדות', '', 'hunt', 'b']
   ];
-  var NOTE = { 'להורים': 'מומלץ להדפיס ולניילן', 'סיפורים חברתיים': 'סיפורים לקריאה משותפת, עם מקום לצייר ולכתוב את שם הילד', 'חוברות להורדה': 'חוברות פעילויות להדפסה לכל תקופה בשנה' };
-  var HOME = /^\/(download|steeringtabs|סיפורים-חברתיים)$/;
+  var NOTE = { 'להורים': 'מומלץ להדפיס ולניילן', 'כרטיסיות היגוי': 'מילים עם תמונות לתרגול צליל אחד בכל דף', 'סמלים להדפסה': 'מומלץ להדפיס, לגזור ולניילן', 'סיפורים חברתיים': 'סיפורים לקריאה משותפת, עם מקום לצייר ולכתוב את שם הילד', 'חוברות להורדה': 'חוברות פעילויות להדפסה לכל תקופה בשנה' };
+  var HOME = /^\/download$/;
   function path() { try { return decodeURIComponent(location.pathname).replace(/\/$/, ''); } catch (e) { return ''; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function key(u) { var m = /([0-9a-z]{6}_[0-9a-f]{32})/.exec(u); return m && m[1]; }
