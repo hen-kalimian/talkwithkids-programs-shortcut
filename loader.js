@@ -572,3 +572,11 @@ twkWhen(/^\/blog/, function () {
     }, true);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* הבלוג: עמוד מעוצב עם חיפוש ונושאים, ובכל פוסט חזרה לבלוג, חיפוש ועוד פוסטים (חן, 31.12.26). הקוד ב-blog.js. ביטול: להסיר את הקטע הזה. */
+twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
+  try {
+    if (window.top !== window.self || window.__twkBl) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/blog.js?v=1'; s.async = true; document.head.appendChild(s);
+  } catch (e) { /* לא שוברים את האתר */ }
+});
