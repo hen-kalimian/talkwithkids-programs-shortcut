@@ -420,6 +420,6 @@ function twkWhen(rx, fn) {
     if (window.top !== window.self) return;
     var on = /[?&]hub=(0|1|mom)(&|$)/.test(location.search); try { on = on || sessionStorage.getItem('twk-hub'); } catch (e) { }
     if (!on) return;
-    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=2'; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=3'; document.head.appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
