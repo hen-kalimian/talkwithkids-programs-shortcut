@@ -451,7 +451,7 @@ function twkWhen(rx, fn) {
     twkWhen(/^\/(download|recipes|booklets|steeringtabs|symbolical|socialskills|communicationboards|parents|%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים|%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D|סיפורים-חברתיים)\/?$/i, function () {
       var h = document.documentElement, c = document.createElement('style'); c.textContent = 'html[data-twkfw] main #SITE_PAGES{visibility:hidden}'; document.head.appendChild(c);
       h.setAttribute('data-twkfw', '1'); setTimeout(function () { h.removeAttribute('data-twkfw'); }, 5000);
-      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads.js?v=1'; s.async = true; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads.js?v=2'; s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();

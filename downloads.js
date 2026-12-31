@@ -28,7 +28,7 @@
     '#twkfld .fi{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:10px 12px;text-decoration:none;color:#3A2225;text-align:right;min-height:92px;border:1.5px solid transparent}#twkfld .fi:hover{border-color:#EF406E}' +
     '#twkfld .fi i{flex:none;width:62px;height:72px;display:flex;align-items:center;justify-content:center;background:#FFFAF9;border:1px solid #F3D9E1;border-radius:8px;overflow:hidden}#twkfld .fi i img{width:100%;height:100%;object-fit:contain;display:block}' +
     '#twkfld .fi b{display:block;font-weight:700;font-size:17px;line-height:1.35}#twkfld .fi small{display:block;font-size:14px;color:#6b5158;margin-top:3px}' +
-    '#twkfld .v{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:46px;margin:16px auto 0;padding:8px 24px;border:0;border-radius:999px;background:#D14175;color:#fff;font:700 16px/1.3 "Open Sans",Arial,sans-serif;cursor:pointer}' +
+    '#twkfld .v{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:46px;margin:16px auto 0;padding:8px 24px;border:0;border-radius:999px;background:#D14175;color:#fff!important;text-decoration:none;text-align:center;font:700 16px/1.3 "Open Sans",Arial,sans-serif;cursor:pointer}' +
     '#twkfld .w{text-align:center;font-size:16px;padding:40px 0}' +
     '@media(max-width:820px){#twkfld .g{grid-template-columns:1fr 1fr;gap:28px 14px}#twkfld .l{grid-template-columns:1fr}}@media(max-width:600px){#twkfld,#twkfldh{padding-left:14px;padding-right:14px}#twkfldh h1{font-size:27px}#twkfld .fo{padding:12px 8px 14px}#twkfld .fo b{font-size:17px}#twkfld .ar{height:104px;margin-bottom:10px}#twkfld .ar img{height:86px}#twkfld .l{padding:10px;border-radius:18px;gap:8px}}';
   function art(n) { return B + 'dl-art/' + n + '.webp'; }
@@ -53,9 +53,7 @@
     var l = items.filter(function (x) { return x.f === f[0]; });
     if (f[2] === 'stories') l.sort(function (a, b) { return a.t.localeCompare(b.t, 'he'); });
     head.innerHTML = '<a class="bk" href="/download">חזרה לכל התיקיות</a><h1>' + f[0] + '</h1><p>' + (NOTE[f[0]] ? NOTE[f[0]] + '<br>' : '') + count(l.length) + ', לחצו על קובץ כדי לפתוח ולהוריד</p>';
-    var v = document.querySelector('#SITE_PAGES [data-popupid][role=button]');
-    box.innerHTML = (f[2] === 'boards' && v ? '<button type="button" class="v">לסרטון הדרכה להורדת לוחות TouchChat</button>' : '') + '<div class="l' + (l.length < 4 ? ' one' : '') + '">' + l.map(function (x) { return row(x, f); }).join('') + '</div>';
-    var bt = box.querySelector('.v'); if (bt) bt.onclick = function () { var o = document.querySelector('#SITE_PAGES [data-popupid][role=button]'); if (o) o.click(); };
+    box.innerHTML = (f[2] === 'boards' ? '<a class="v" href="https://video.wixstatic.com/video/6480a3_ca64f84f930e44a5beaa3ea55019db82/1080p/mp4/file.mp4" target="_blank" rel="noopener">לסרטון הדרכה להורדת לוחות TouchChat</a>' : '') + '<div class="l' + (l.length < 4 ? ' one' : '') + '">' + l.map(function (x) { return row(x, f); }).join('') + '</div>';
     [].forEach.call(box.querySelectorAll('.fi img'), function (im) { im.onerror = function () { im.onerror = null; im.src = im.getAttribute('data-a'); }; });
     if (f[2] === 'booklets' && !covers.done) { covers.done = 1; fetch(BK + 'index.html').then(function (r) { return r.text(); }).then(function (h) {
       [].forEach.call(new DOMParser().parseFromString(h, 'text/html').querySelectorAll('.card'), function (c) { var a = c.querySelector('a[href]'), i = c.querySelector('img'); if (a && i) covers[a.href] = BK + i.getAttribute('src'); }); cur = null; run();
