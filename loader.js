@@ -280,7 +280,7 @@ function twkWhen(rx, fn) {
       if (!/\/participant-page\/|\/welcome-1\/?$/.test(location.pathname)) return;
       clearInterval(t);
       var s = document.createElement('script');
-      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=31';
+      s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/assistant.js?v=32';
       s.async = true; document.head.appendChild(s);
     }, 900);
   } catch (e) { /* לא שוברים את האתר */ }
@@ -430,6 +430,16 @@ function twkWhen(rx, fn) {
     if (window.top !== window.self) return;
     twkWhen(/^\/(%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים)\/?$/i, function () {
       var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=1'; s.async = true; document.head.appendChild(s);
+    });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* סרגל חיפוש בכל הקבצים להורדה, לפי כותרת ותוכן, בכל התיקיות יחד (חן, 31.12.26). הקוד ב-downloads-search.js, הרשימה ב-downloads-index.json. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    twkWhen(/^\/(download|recipes|booklets|steeringtabs|symbolical|socialskills|communicationboards|parents|profile\/[^\/]+\/print|%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים|%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D|סיפורים-חברתיים)\/?$/i, function () {
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads-search.js?v=1'; s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
