@@ -674,6 +674,24 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
 
 /* /call ו-/call1 (2.1.27): כפתור בתוך הדף מביא לטופס, ומשאיר את הכותרת שלו גלויה מעליו */
 try { (function () { var st = document.createElement('style'); st.textContent = '#comp-majcpmbd,#comp-majcpmid,#comp-msvvczck{scroll-margin-top:64px}'; document.head.appendChild(st); })(); } catch (e) { /* לא שוברים את האתר */ }
+/* /call ו-/call1 (2.1.27): לחיצה על "חן תתקשרי אליי" לפני שוויקס סיימה לטעון רעננה את הדף והפנייה אבדה. כאן הרענון נעצר, מה שנכתב נשמר, והשליחה חוזרת לבד כשהטופס מוכן. */
+try {
+  (function () {
+    if (window.__twkEarly) return; window.__twkEarly = 1; var keep = {};
+    window.addEventListener('submit', function (e) {
+      if (!/^\/call1?\/?$/.test(location.pathname) || e.defaultPrevented) return;
+      var f = e.target; if (!f || !/^comp-/.test(f.id || '')) return;
+      e.preventDefault();
+      var n = +f.getAttribute('data-twk-try') || 0; if (n > 14) return; f.setAttribute('data-twk-try', n + 1);
+      if (!keep[f.id] || [].some.call(f.querySelectorAll('input'), function (x) { return x.value; })) keep[f.id] = [].map.call(f.querySelectorAll('input'), function (x) { return x.value; });
+      setTimeout(function () {
+        var g = document.getElementById(f.id); if (!g) return;
+        [].forEach.call(g.querySelectorAll('input'), function (x, k) { var v = keep[f.id][k]; if (!v) return; var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d.set.call(x, ''); d.set.call(x, v); ['input', 'change'].forEach(function (t) { x.dispatchEvent(new Event(t, { bubbles: true })); }); });
+        var b = g.querySelector('button'); if (b) b.click();
+      }, 1000);
+    });
+  })();
+} catch (e) { /* לא שוברים את האתר */ }
 /* דף השיחה של ההכשרה /call1 (2.1.27): הכפתור "לתיאום שיחת ייעוץ" שוכפל מ-/call והעביר נשות חינוך לטופס של ההכנה לכיתה א'. עכשיו הוא גולל לטופס של הדף עצמו. */
 (function () {
   try {
