@@ -438,7 +438,7 @@ function twkWhen(rx, fn) {
   try {
     if (window.top !== window.self) return;
     twkWhen(/^\/(%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים)\/?$/i, function () {
-      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=14'; s.async = true; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/stories-swap.js?v=15'; s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
@@ -601,7 +601,7 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
     var R = '[id^="SM_ROOT"]', F = 'Rubik,"Open Sans",Arial,sans-serif', c = document.createElement('style');
     c.textContent = R + '[role=dialog]{background:#FEF0F4!important}' + R + ' [id^="content_SM_ROOT"]{background:#fff!important;border-radius:26px;padding:26px 20px!important;box-sizing:border-box;box-shadow:0 6px 24px rgba(184,35,107,.1);direction:rtl}' +
       R + ' h2{font:700 30px/1.25 ' + F + '!important;color:#D14175!important;text-align:center;margin:0 0 6px!important}' +
-      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .twkL-su .henL-head .t1{display:none}' + R + ' .twkL-q{font:600 15px/1.4 "Open Sans",Arial,sans-serif;color:#3A2225;text-align:center;margin:14px 0 8px}' + R + ' .twkL-q svg{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-inline-start:2px}' + R + ' .henL-hint{margin-top:10px}' +
+      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .henL-head .t1,' + R + ' .henL-head .c{display:none!important}' + R + ' .twkL-sec{text-align:center;font:400 12px/1.4 "Open Sans",Arial,sans-serif;color:#7a5f66;margin:18px 0 0}' + R + ' div:has(>[data-testid="googlenew-small"]){display:flex!important;justify-content:center!important;gap:20px!important;padding:0!important}' + R + ' div>[data-testid="googlenew-small"],' + R + ' div:has(>[data-testid="googlenew-small"])>*{margin:0!important}' + R + ' .twkL-q{font:600 15px/1.4 "Open Sans",Arial,sans-serif;color:#3A2225;text-align:center;margin:14px 0 8px}' + R + ' .twkL-q svg{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-inline-start:2px}' + R + ' .henL-hint{margin-top:10px}' +
       R + ' div:has(>[data-testid="socialAuthMessage"]){display:flex!important;flex-direction:column}' + R + ' div:has(>[data-testid="socialAuthMessage"])>*{order:3}' + R + ' div:has(>[data-testid="socialAuthMessage"])>:first-child{order:0;margin-bottom:0!important;padding-bottom:0!important}' + R + ' div>.twkL-q{order:1!important}' + R + ' div>[data-testid="socialAuthMessage"]{order:2!important;margin:0 0 20px!important}' +
       R + ' .twkL{display:block;height:84px;width:auto;margin:0 auto 10px}' +
       R + ' [data-testid*="switchToSignUp"]:not(span),' + R + ' [data-testid="switchToLogin"],' + R + ' [data-testid="switchToEmailLogin"]{color:#B8236B!important;font-weight:700!important;text-decoration:underline!important}' +
@@ -625,7 +625,11 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
         /* "הרשמה לאתר בחינם" (חן, 2.1.27): בקישור שבחלון ההתחברות ובכותרת של חלון ההרשמה */
         var FREE = 'הרשמה לאתר בחינם', l = r.querySelector('button[data-testid="switchToSignUp"]');
         [h, l].forEach(function (e) { if (e && e.textContent.trim() === 'הרשמה') e.textContent = FREE; });
-        r.classList.toggle('twkL-su', !!h && h.textContent === FREE);
+        /* כותרת "להתחברות בחינם", ושורת האבטחה בקטן בתחתית (חן, 2.1.27) */
+        if (h && h.textContent.trim() === 'התחברות') h.textContent = 'להתחברות בחינם';
+        r.classList.toggle('twkL-su', !!h && /בחינם/.test(h.textContent));
+        var sec = r.querySelector('.twkL-sec');
+        if (!h) { if (sec) sec.remove(); } else { if (!sec) { sec = document.createElement('div'); sec.className = 'twkL-sec'; sec.textContent = 'החיבור מאובטח עם Wix'; } if (r.lastElementChild !== sec) r.appendChild(sec); }
         /* "להתחברות מהירה לחצו על G" מעל המייל והסיסמה (חן, 2.1.27). באינסטגרם ובפייסבוק גוגל חוסם התחברות מתוך האפליקציה, ולכן שם ההסבר של ויקס עולה למעלה */
         var box = r.querySelector('.henL-box'), so = r.querySelector('[data-testid="socialAuth"]'), ms = r.querySelector('[data-testid="socialAuthMessage"]'), q = r.querySelector('.twkL-q');
         var at = box || (so && so.getClientRects().length ? so : null) || ms, su = !!h && /הרשמה/.test(h.textContent);
