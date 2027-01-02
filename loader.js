@@ -601,7 +601,7 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
     var R = '[id^="SM_ROOT"]', F = 'Rubik,"Open Sans",Arial,sans-serif', c = document.createElement('style');
     c.textContent = R + '[role=dialog]{background:#FEF0F4!important}' + R + ' [id^="content_SM_ROOT"]{background:#fff!important;border-radius:26px;padding:26px 20px!important;box-sizing:border-box;box-shadow:0 6px 24px rgba(184,35,107,.1);direction:rtl}' +
       R + ' h2{font:700 30px/1.25 ' + F + '!important;color:#D14175!important;text-align:center;margin:0 0 6px!important}' +
-      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .twkL-su .henL-head .t1{display:none}' + R + ' .twkL-q{font:700 18px/1.4 ' + F + ';color:#3A2225;text-align:center;margin:14px 0 8px}' + R + ' .twkL-q b{color:#4285F4;font-size:22px}' + R + ' .henL-hint{margin-top:10px}' +
+      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .twkL-su .henL-head .t1{display:none}' + R + ' .twkL-q{font:600 15px/1.4 "Open Sans",Arial,sans-serif;color:#3A2225;text-align:center;margin:14px 0 8px}' + R + ' .twkL-q svg{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-inline-start:2px}' + R + ' .henL-hint{margin-top:10px}' +
       R + ' div:has(>[data-testid="socialAuthMessage"]){display:flex!important;flex-direction:column}' + R + ' div:has(>[data-testid="socialAuthMessage"])>*{order:3}' + R + ' div:has(>[data-testid="socialAuthMessage"])>:first-child{order:0;margin-bottom:0!important;padding-bottom:0!important}' + R + ' div>.twkL-q{order:1!important}' + R + ' div>[data-testid="socialAuthMessage"]{order:2!important;margin:0 0 20px!important}' +
       R + ' .twkL{display:block;height:84px;width:auto;margin:0 auto 10px}' +
       R + ' [data-testid*="switchToSignUp"]:not(span),' + R + ' [data-testid="switchToLogin"],' + R + ' [data-testid="switchToEmailLogin"]{color:#B8236B!important;font-weight:700!important;text-decoration:underline!important}' +
@@ -618,6 +618,7 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
       R + ' button:focus-visible{outline:3px solid #EF406E!important;outline-offset:2px}';
     document.head.appendChild(c);
     var LOGO = 'https://static.wixstatic.com/media/57b054_fa3c67111d3d461b8bfd1ec83d278a37~mv2.png/v1/crop/x_0,y_0,w_593,h_512/fill/w_240,h_208,al_c,q_90,enc_avif,quality_auto/logo.png';
+    var GL = '<svg role="img" aria-label="גוגל" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
     function run() {
       [].forEach.call(document.querySelectorAll('[id^="content_SM_ROOT"]'), function (r) {
         var h = r.querySelector('h2'), mine = r.querySelector('.twkL'), other = r.querySelector('.henL-head');
@@ -631,7 +632,7 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
         if (!h || !at) { if (q) q.remove(); } else {
           if (!q) { q = document.createElement('div'); q.className = 'twkL-q'; }
           var w = (su ? 'להרשמה' : 'להתחברות') + ' מהירה ' + (at === ms ? 'עם ' : 'לחצו על ') + 'G';
-          if (q.textContent !== w) q.innerHTML = w.slice(0, -1) + '<b>G</b>';
+          if (q.getAttribute('data-w') !== w) { q.setAttribute('data-w', w); q.innerHTML = w.slice(0, -1) + GL; }
           if (q.nextSibling !== at) at.parentNode.insertBefore(q, at);
         }
         if (!h || other) { if (mine) mine.remove(); return; }
