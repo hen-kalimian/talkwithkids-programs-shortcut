@@ -601,7 +601,9 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
     var R = '[id^="SM_ROOT"]', F = 'Rubik,"Open Sans",Arial,sans-serif', c = document.createElement('style');
     c.textContent = R + '[role=dialog]{background:#FEF0F4!important}' + R + ' [id^="content_SM_ROOT"]{background:#fff!important;border-radius:26px;padding:26px 20px!important;box-sizing:border-box;box-shadow:0 6px 24px rgba(184,35,107,.1);direction:rtl}' +
       R + ' h2{font:700 30px/1.25 ' + F + '!important;color:#D14175!important;text-align:center;margin:0 0 6px!important}' +
-      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .twkL-su .henL-head .t1{display:none}' + R + ' .twkL{display:block;height:84px;width:auto;margin:0 auto 10px}' +
+      R + ' .twkL-su h2,' + R + ' .twkL-su h2.henL-hide{display:block!important;font-size:27px!important}' + R + ' .twkL-su .henL-head .t1{display:none}' + R + ' .twkL-q{font:700 18px/1.4 ' + F + ';color:#3A2225;text-align:center;margin:14px 0 8px}' + R + ' .twkL-q b{color:#4285F4;font-size:22px}' + R + ' .henL-hint{margin-top:10px}' +
+      R + ' div:has(>[data-testid="socialAuthMessage"]){display:flex!important;flex-direction:column}' + R + ' div:has(>[data-testid="socialAuthMessage"])>*{order:3}' + R + ' div:has(>[data-testid="socialAuthMessage"])>:first-child{order:0;margin-bottom:0!important;padding-bottom:0!important}' + R + ' div>.twkL-q{order:1!important}' + R + ' div>[data-testid="socialAuthMessage"]{order:2!important;margin:0 0 20px!important}' +
+      R + ' .twkL{display:block;height:84px;width:auto;margin:0 auto 10px}' +
       R + ' [data-testid*="switchToSignUp"]:not(span),' + R + ' [data-testid="switchToLogin"],' + R + ' [data-testid="switchToEmailLogin"]{color:#B8236B!important;font-weight:700!important;text-decoration:underline!important}' +
       R + ' .wixui-text-input__label{color:#3A2225!important;font-weight:600!important;font-size:16px!important}' +
       R + ' .wixui-text-input__input{background:#FFFAFB!important;border:1.5px solid #F2A9C0!important;border-radius:14px!important;min-height:52px!important;padding:0 14px!important;box-sizing:border-box!important;font-size:17px!important;color:#3A2225!important;box-shadow:none!important}' +
@@ -623,6 +625,15 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
         var FREE = 'הרשמה לאתר בחינם', l = r.querySelector('button[data-testid="switchToSignUp"]');
         [h, l].forEach(function (e) { if (e && e.textContent.trim() === 'הרשמה') e.textContent = FREE; });
         r.classList.toggle('twkL-su', !!h && h.textContent === FREE);
+        /* "להתחברות מהירה לחצו על G" מעל המייל והסיסמה (חן, 2.1.27). באינסטגרם ובפייסבוק גוגל חוסם התחברות מתוך האפליקציה, ולכן שם ההסבר של ויקס עולה למעלה */
+        var box = r.querySelector('.henL-box'), so = r.querySelector('[data-testid="socialAuth"]'), ms = r.querySelector('[data-testid="socialAuthMessage"]'), q = r.querySelector('.twkL-q');
+        var at = box || (so && so.getClientRects().length ? so : null) || ms, su = !!h && /הרשמה/.test(h.textContent);
+        if (!h || !at) { if (q) q.remove(); } else {
+          if (!q) { q = document.createElement('div'); q.className = 'twkL-q'; }
+          var w = (su ? 'להרשמה' : 'להתחברות') + ' מהירה ' + (at === ms ? 'עם ' : 'לחצו על ') + 'G';
+          if (q.textContent !== w) q.innerHTML = w.slice(0, -1) + '<b>G</b>';
+          if (q.nextSibling !== at) at.parentNode.insertBefore(q, at);
+        }
         if (!h || other) { if (mine) mine.remove(); return; }
         if (!mine) { mine = document.createElement('img'); mine.className = 'twkL'; mine.alt = 'לדבר עם ילדים'; mine.src = LOGO; h.parentNode.insertBefore(mine, h); }
       });
