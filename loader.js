@@ -678,6 +678,15 @@ try { (function () { var st = document.createElement('style'); st.textContent = 
 try {
   (function () {
     if (window.__twkEarly) return; window.__twkEarly = 1; var keep = {};
+    /* ויקס סיימה לטעון בדיוק בשנייה של השליחה ורוקנה את השדות: ממלאים ושולחים שוב, עד 3 פעמים. אם כבר מופיע אימות או תודה, לא נוגעים. */
+    var more = {};
+    function again(id) {
+      var g = document.getElementById(id); if (!g || !keep[id] || (more[id] = (more[id] || 0) + 1) > 3) return;
+      var I = [].slice.call(g.querySelectorAll('input')); if (I.some(function (x) { return x.value; }) || /אימות|תודה|נשלח|התקבל/.test(g.innerText + [].map.call(document.querySelectorAll('[role=dialog]'), function (x) { return x.innerText; }).join(' '))) return;
+      var S = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      I.forEach(function (x, k) { var v = keep[id][k]; if (!v) return; S.call(x, v); ['input', 'change'].forEach(function (t) { x.dispatchEvent(new Event(t, { bubbles: true })); }); });
+      setTimeout(function () { var b = g.querySelector('button'); if (b) b.click(); setTimeout(function () { again(id); }, 3500); }, 300);
+    }
     window.addEventListener('submit', function (e) {
       if (!/^\/call1?\/?$/.test(location.pathname) || e.defaultPrevented) return;
       var f = e.target; if (!f || !/^comp-/.test(f.id || '')) return;
@@ -687,7 +696,7 @@ try {
       setTimeout(function () {
         var g = document.getElementById(f.id); if (!g) return;
         [].forEach.call(g.querySelectorAll('input'), function (x, k) { var v = keep[f.id][k]; if (!v) return; var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d.set.call(x, ''); d.set.call(x, v); ['input', 'change'].forEach(function (t) { x.dispatchEvent(new Event(t, { bubbles: true })); }); });
-        var b = g.querySelector('button'); if (b) b.click();
+        var b = g.querySelector('button'); if (b) b.click(); setTimeout(function () { again(f.id); }, 3500);
       }, 1000);
     });
   })();
