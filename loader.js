@@ -8,7 +8,7 @@ function twkWhen(rx, fn) {
 (function () {
   try {
     if (window.top !== window.self || !/^\/(vaad|sale|sale1|syllabus|coursesyllabus|welcome|welcome1|welcome-mom|how|ask|workbook)\/?$/.test(location.pathname)) return;
-    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/early-hero.js?v=2'; s.async = true;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/early-hero.js?v=3'; s.async = true;
     (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
@@ -312,7 +312,7 @@ function twkWhen(rx, fn) {
   try {
     if (window.top !== window.self) return;
     var s = document.createElement('script');
-    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-height.js?v=5';
+    s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-height.js?v=6';
     s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) { /* לא שוברים את האתר */ }
 })();
@@ -672,6 +672,8 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
   } catch (e) { /* לא שוברים את האתר */ }
 })();
 
+/* /call ו-/call1 (2.1.27): כפתור בתוך הדף מביא לטופס, ומשאיר את הכותרת שלו גלויה מעליו */
+try { (function () { var st = document.createElement('style'); st.textContent = '#comp-majcpmbd,#comp-majcpmid,#comp-msvvczck{scroll-margin-top:64px}'; document.head.appendChild(st); })(); } catch (e) { /* לא שוברים את האתר */ }
 /* דף השיחה של ההכשרה /call1 (2.1.27): הכפתור "לתיאום שיחת ייעוץ" שוכפל מ-/call והעביר נשות חינוך לטופס של ההכנה לכיתה א'. עכשיו הוא גולל לטופס של הדף עצמו. */
 (function () {
   try {

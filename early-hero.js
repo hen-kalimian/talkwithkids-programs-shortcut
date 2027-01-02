@@ -12,6 +12,7 @@
       /* 31.12.26: דפים שנשארו לבנים עד 30 שניות. 1 בסוף = התצוגה המיידית נשארת (סרטון או שאלון: החלפה הייתה מתחילה אותם מהתחלה) */
       welcome: ['comp-mvira2a1', P + 'welcome.html', 1], welcome1: ['comp-mvirbwoe', G + 'talkwithkids-training-links/welcome.html', 1], how: ['comp-mvjoqp3g', G + 'talkwithkids-training-links/welcome-general.html', 1],
       ask: ['comp-mu2ytaus', G + 'talkwithkids-quiz-hachshara/', 1], workbook: ['comp-mv82ygsk', G + 'workbook-embed/'], 'welcome-mom': ['comp-mvirecwl', G + 'writing-games/mom-club-home/'] };
+    M.call = ['comp-myeg9y0f', P + 'call-new/p1.html']; M.call1 = ['comp-myegb1sb', P + 'call1-new/p1.html']; /* 2.1.27 */
     var path = location.pathname, m = M[path.replace(/\//g, '')]; if (!m) return;
     var f = null, real = null, ready = false, done = false, t0 = Date.now();
     function place() {
