@@ -647,3 +647,40 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
     (function start() { if (!document.body) { setTimeout(start, 50); return; } new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); run(); })();
   } catch (e) { /* לא שוברים את האתר */ }
 })();
+
+/* דף שיחת הייעוץ בטלפון (2.1.27): באייפון הטקסט למעלה תופס שורה נוספת, והחלק הבא עלה על הכפתור "לתיאום שיחת ייעוץ".
+   שומרים תמיד רווח בין הכפתור לחלק שאחריו, לפי המידה בפועל. בלי שינוי בעורך. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var GAP = 24, seen = null;
+    function fit() {
+      if (!/^\/call1?\/?$/.test(location.pathname)) return;
+      var a = [].filter.call(document.querySelectorAll('a'), function (x) { return /לתיאום שיחת ייעוץ/.test(x.textContent) && x.getBoundingClientRect().height > 0; })[0];
+      var s = a && a.closest('section'), n = s && s.nextElementSibling;
+      while (n && n.tagName !== 'SECTION') n = n.nextElementSibling;
+      if (!n || window.innerWidth > 760) return;
+      var k = s.getBoundingClientRect().width / (s.offsetWidth || 1) || 1;   // הנייד של ויקס מוגדל
+      var miss = GAP - (n.getBoundingClientRect().top - a.getBoundingClientRect().bottom) / k;
+      if (miss > 1) s.style.setProperty('margin-bottom', (parseFloat(getComputedStyle(s).marginBottom) + Math.ceil(miss)) + 'px', 'important');
+      if (seen !== s && window.ResizeObserver) { seen = s; var o = new ResizeObserver(fit); [].forEach.call(s.querySelectorAll('[id^="comp-"]'), function (e) { o.observe(e); }); }
+    }
+    setInterval(fit, 1200);
+    window.addEventListener('load', fit);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* דף השיחה של ההכשרה /call1 (2.1.27): הכפתור "לתיאום שיחת ייעוץ" שוכפל מ-/call והעביר נשות חינוך לטופס של ההכנה לכיתה א'. עכשיו הוא גולל לטופס של הדף עצמו. */
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    document.addEventListener('click', function (e) {
+      if (!/^\/call1\/?$/.test(location.pathname)) return;
+      var a = e.target && e.target.closest && e.target.closest('a');
+      if (!a || !/לתיאום שיחת ייעוץ/.test(a.textContent)) return;
+      var f = document.querySelector('form'); if (!f) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, true);
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
