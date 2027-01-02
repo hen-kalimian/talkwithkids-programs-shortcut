@@ -457,10 +457,10 @@ function twkWhen(rx, fn) {
 (function () {
   try {
     if (window.top !== window.self) return;
-    twkWhen(/^\/(download|recipes|booklets|steeringtabs|symbolical|socialskills|communicationboards|parents|%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים|%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D|סיפורים-חברתיים)\/?$/i, function () {
-      var h = document.documentElement, c = document.createElement('style'); c.textContent = 'html[data-twkfw] main #SITE_PAGES{visibility:hidden}'; document.head.appendChild(c);
-      h.setAttribute('data-twkfw', '1'); setTimeout(function () { h.removeAttribute('data-twkfw'); }, 5000);
-      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads.js?v=3'; s.async = true; document.head.appendChild(s);
+    twkWhen(/^\/(download|recipes|booklets|steeringtabs|symbolical|socialskills|communicationboards|parents|profile\/[^\/]+\/print|%D7%A1%D7%9E%D7%9C%D7%99%D7%9D|סמלים|%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D|סיפורים-חברתיים)\/?$/i, function () {
+      var h = document.documentElement, c = document.createElement('style'); c.textContent = 'html[data-twkfw] main #SITE_PAGES,html[data-twkfw="p"] #SOSP_CONTAINER_CUSTOM_ID{visibility:hidden}'; document.head.appendChild(c);
+      h.setAttribute('data-twkfw', /\/print\/?$/.test(location.pathname) ? 'p' : '1'); setTimeout(function () { h.removeAttribute('data-twkfw'); }, 5000);
+      var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/downloads.js?v=4'; s.async = true; document.head.appendChild(s);
     });
   } catch (e) { /* לא שוברים את האתר */ }
 })();
@@ -590,5 +590,40 @@ twkWhen(/^\/(blog|bloging|post)(\/|$)/, function () {
       s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/program-locked.js?v=1';
       s.async = true; (document.head || document.documentElement).appendChild(s);
     });
+  } catch (e) { /* לא שוברים את האתר */ }
+})();
+
+/* חלון ההתחברות בסגנון של חן בכל המצבים (חן, 2.1.27: "גם זה לא מעוצב כמו שלי"). מאינסטגרם ומפייסבוק ויקס מציג חלון בלי כפתורי גוגל, והעיצוב הקיים
+   ("עיצוב חלון התחברות - חן", קוד מותאם בוויקס) לא חל עליו, וגם לא על איפוס סיסמה. כאן הבסיס לכולם: התחברות, הרשמה, איפוס. ביטול: להסיר את הקטע הזה. */
+(function () {
+  try {
+    if (window.top !== window.self || window.__twkLogin) return; window.__twkLogin = 1;
+    var R = '[id^="SM_ROOT"]', F = 'Rubik,"Open Sans",Arial,sans-serif', c = document.createElement('style');
+    c.textContent = R + '[role=dialog]{background:#FEF0F4!important}' + R + ' [id^="content_SM_ROOT"]{background:#fff!important;border-radius:26px;padding:26px 20px!important;box-sizing:border-box;box-shadow:0 6px 24px rgba(184,35,107,.1);direction:rtl}' +
+      R + ' h2{font:700 30px/1.25 ' + F + '!important;color:#D14175!important;text-align:center;margin:0 0 6px!important}' +
+      R + ' .twkL{display:block;height:84px;width:auto;margin:0 auto 10px}' +
+      R + ' [data-testid="switchToSignUp"],' + R + ' [data-testid="switchToLogin"],' + R + ' [data-testid="switchToEmailLogin"]{color:#B8236B!important;font-weight:700!important;text-decoration:underline!important}' +
+      R + ' .wixui-text-input__label{color:#3A2225!important;font-weight:600!important;font-size:16px!important}' +
+      R + ' .wixui-text-input__input{background:#FFFAFB!important;border:1.5px solid #F2A9C0!important;border-radius:14px!important;min-height:52px!important;padding:0 14px!important;box-sizing:border-box!important;font-size:17px!important;color:#3A2225!important;box-shadow:none!important}' +
+      R + ' [data-testid="siteMembers.container"],' + R + ' [data-testid="siteMembers.container"] .wixui-text-input,' + R + ' .wixui-text-input>div{height:auto!important;min-height:0!important}' + R + ' .wixui-text-input__label{display:block!important;position:static!important;margin:0 0 7px!important;padding:0!important;line-height:1.35!important}' + R + ' [data-testid="siteMembers.container"]{margin-bottom:12px!important}' +
+      R + ' [id^="content_SM_ROOT"] .wixui-text-input .nuFEsg .wixui-text-input__input,' + R + ' [id^="content_SM_ROOT"] .wixui-text-input div .wixui-text-input__input{border-width:1.5px!important;border-style:solid!important}' + R + ' .wixui-text-input__input[aria-invalid="true"]{border-color:#C62828!important}' + R + ' .henL-g span{font:700 17px/1.2 "Open Sans",Arial,sans-serif!important}' + R + ' .henL-hint,' + R + ' .henL-or{font-family:"Open Sans",Arial,sans-serif;font-size:15px!important}' + R + ' [role=separator]:before,' + R + ' [role=separator]:after{border-color:#FBC5D6!important}' + R + ' [data-testid="xButton"]{padding:8px!important;box-sizing:content-box!important}' +
+      R + ' .wixui-text-input__input:focus{border-color:#D14175!important;box-shadow:0 0 0 4px #FDE1EA!important;outline:0!important}' +
+      R + ' [data-testid^="forgotPassword"]{color:#B8236B!important;font-weight:600!important;min-height:40px}' +
+      R + ' [data-testid="submit"] button,' + R + ' form button[data-testid="buttonElement"]{background:#D14175!important;border:0!important;border-radius:999px!important;min-height:52px!important;box-shadow:0 5px 14px rgba(209,65,117,.28)!important}' +
+      R + ' [data-testid="submit"] button *,' + R + ' form button[data-testid="buttonElement"] *{color:#fff!important;font-weight:700!important;font-size:18px!important}' +
+      R + ' [data-testid="socialAuthMessage"]{background:#EEF8F3!important;border-radius:18px!important;padding:14px!important;box-sizing:border-box;color:#3A2225!important;font-size:15px!important;line-height:1.5!important;text-align:center}' +
+      R + ' [data-testid="copyLinkButton"]{display:flex!important;align-items:center;justify-content:center;width:max-content;min-height:44px;margin:10px auto 0!important;padding:0 22px!important;border-radius:999px!important;background:#fff!important;border:1.5px solid #D14175!important;color:#B8236B!important;font-weight:700!important;font-size:16px!important;text-decoration:none!important}' +
+      R + ' button:focus-visible{outline:3px solid #EF406E!important;outline-offset:2px}';
+    document.head.appendChild(c);
+    var LOGO = 'https://static.wixstatic.com/media/57b054_fa3c67111d3d461b8bfd1ec83d278a37~mv2.png/v1/crop/x_0,y_0,w_593,h_512/fill/w_240,h_208,al_c,q_90,enc_avif,quality_auto/logo.png';
+    function run() {
+      [].forEach.call(document.querySelectorAll('[id^="content_SM_ROOT"]'), function (r) {
+        var h = r.querySelector('h2'), mine = r.querySelector('.twkL'), other = r.querySelector('.henL-head');
+        if (!h || other) { if (mine) mine.remove(); return; }
+        if (!mine) { mine = document.createElement('img'); mine.className = 'twkL'; mine.alt = 'לדבר עם ילדים'; mine.src = LOGO; h.parentNode.insertBefore(mine, h); }
+      });
+    }
+    var t = 0; function kick() { if (!t) t = setTimeout(function () { t = 0; run(); }, 90); }
+    (function start() { if (!document.body) { setTimeout(start, 50); return; } new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); run(); })();
   } catch (e) { /* לא שוברים את האתר */ }
 })();
